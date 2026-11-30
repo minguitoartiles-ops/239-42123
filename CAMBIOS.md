@@ -4,6 +4,7 @@ La versión sube cada 10 cambios o mejoras (norma desde la 0.47) y la tercera ci
 (norma desde el 19/10/2026 23:14): 0.48 → 0.48.1 → 0.48.2 → … → 0.49.
 
 ## Herramientas del repositorio (no cambian la app ni cuentan para la versión)
+- 30/11/2026 · **Capturas estables:** las pruebas de pantallas ya no dejan salir el recordatorio «Añade la app a tu pantalla de inicio» (aparece a los 4 segundos y hacía que la captura de Tareas saliera unas veces con él y otras sin él, y el comparador avisaba en falso).
 - 30/11/2026 · **Comparador «antes y después»** (`pruebas/herramientas/comparar.cjs`, revisión del código 2): en cada PR, GitHub abre la app de antes y la nueva, hace lo mismo en las dos (107 comprobaciones: navegación, «atrás» con 28 ventanas, ficha de cliente como entrenador y dietista) y compara también las 62 capturas píxel a píxel. Solo informa. Las capturas se hacen ya sin animaciones, para que salgan siempre iguales.
 - 30/11/2026 · **Herramientas de calidad de las grandes empresas** en cada PR: revisor de código (ESLint), seguridad automática (CodeQL y Dependabot), diseño y rendimiento (Lighthouse) y pruebas de pantallas (62 capturas con Playwright), más unas medidas del código para vigilar el código espagueti. Viven en `pruebas/herramientas/` y `.github/`. Quitada una llamada a una función que no existe (`ruPlegableActualizar`, en cliente.js), que no hacía nada. **Norma nueva de Domingo:** revisión del código cada 10 PR (la primera, el 30/11/2026: `claude/revision-codigo-2026-11-30.md`).
 
