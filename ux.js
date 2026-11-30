@@ -905,8 +905,7 @@ guardarChat = function(){
 })();
 /* volver a pintar cuando cambia lo que se ve */
 (function(){
-  const g = goTo;
-  goTo = function(n, s){ g(n, s); pintarAvatares(); };
+  fsdTras('goTo', function(){ pintarAvatares(); });
   const sh = showScreen;
   showScreen = function(id){ sh(id); pintarAvatares(); };
   const sm = sendMsg;
@@ -1039,9 +1038,7 @@ toggleMic = function(){
    una sola vez y cuando el teclado ya ha terminado de moverse, el gestor del teclado de pulido.js. --- */
 
 /* --- Alternativa a :has() para iPhones con iOS antiguo --- */
-goTo = (function(orig){
-  return function(n, s){ orig(n, s); const c = document.getElementById('content'); if (c) c.classList.toggle('en-chat', n === 'chat'); };
-})(goTo);
+fsdTras('goTo', function(r, n){ const c = document.getElementById('content'); if (c) c.classList.toggle('en-chat', n === 'chat'); });
 
 /* --- Pedir al navegador que no borre los datos de la app --- */
 if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function(){}); }
@@ -1432,9 +1429,7 @@ guardarSeguimiento = (function(orig){
     pintarSeguimientoAnterior();
   };
 })(guardarSeguimiento);
-goTo = (function(orig){
-  return function(n, s){ orig(n, s); if (n === 'seguimiento') pintarSeguimientoAnterior(); };
-})(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'seguimiento') pintarSeguimientoAnterior(); });
 
 /* =========================================================
    v0.50.3 · Notas de voz como en WhatsApp

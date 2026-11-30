@@ -286,9 +286,7 @@ function mjPintarObjetivoNut(){
   setTxt('resNote', nota);
 }
 /* el texto fijo «Ajustado por Fátima» pasa a decir cuándo se actualizó el plan */
-goTo = (function(orig){
-  return function(n, s){ orig(n, s); if (n === 'plan') mjPintarObjetivoNut(); };
-})(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'plan') mjPintarObjetivoNut(); });
 
 /* =========================================================
    B3 · Textos vacíos distintos para el cliente y para el profesional
@@ -303,7 +301,7 @@ function mjTextosVacios(){
                            : '<b>Sin comidas todavía</b><span>Pulsa «Añadir comida» para montar el plan nutricional de este cliente.</span>';
 }
 cargarPlan = (function(orig){ return function(key){ orig(key); mjTextosVacios(); }; })(cargarPlan);
-goTo = (function(orig){ return function(n, s){ orig(n, s); if (n === 'plan' || n === 'entreno') mjTextosVacios(); }; })(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'plan' || n === 'entreno') mjTextosVacios(); });
 removeMeal = (function(orig){ return function(ev, el){ orig(ev, el); mjTextosVacios(); }; })(removeMeal);
 if (typeof removeSesion === 'function') removeSesion = (function(orig){ return function(ev, el){ orig(ev, el); mjTextosVacios(); }; })(removeSesion);
 
@@ -606,7 +604,7 @@ function mjPintarSugerencias(){
   });
 }
 document.addEventListener('input', function(e){ if (e.target.matches && e.target.matches('#view-seguimiento input[type=range]')) e.target.dataset.tocado = '1'; }, true);
-goTo = (function(orig){ return function(n, s){ orig(n, s); if (n === 'seguimiento') mjPintarSugerencias(); }; })(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'seguimiento') mjPintarSugerencias(); });
 guardarSeguimiento = (function(orig){
   return function(){
     orig();
@@ -633,7 +631,7 @@ function mjAvisoAlergiasHoy(){
   }
   c.innerHTML = '<span class="ha-ico" aria-hidden="true">⚠️</span><span class="ha-txt"><b>Indica tus alergias e intolerancias</b><span>Fátima las necesita para preparar tu dieta.</span></span><span class="chev">›</span>';
 }
-goTo = (function(orig){ return function(n, s){ orig(n, s); if (n === 'hoy') mjAvisoAlergiasHoy(); }; })(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'hoy') mjAvisoAlergiasHoy(); });
 guardarAlergias = (function(orig){ return function(){ orig(); mjAvisoAlergiasHoy(); }; })(guardarAlergias);
 enterApp = (function(orig){ return function(){ orig(); mjAvisoAlergiasHoy(); }; })(enterApp);
 

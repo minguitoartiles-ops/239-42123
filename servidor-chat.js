@@ -789,13 +789,9 @@ if (svActivo()) {
       return r;
     };
   })(abrirVistaCliente);
-  goTo = (function(orig){
-    return function(n){
-      const r = orig.apply(this, arguments);
-      if (n === 'chat' && svChSesion() && clienteActual && !coachActivo) { const k = clienteActual; svChPintar(k); svChLeer(k); }
-      return r;
-    };
-  })(goTo);
+  fsdTras('goTo', function(r, n){
+    if (n === 'chat' && svChSesion() && clienteActual && !coachActivo) { const k = clienteActual; svChPintar(k); svChLeer(k); }
+  });
 
   /* ordenador en «Multitarea»: al abrir la ficha, el chat de la derecha también se carga del servidor */
   if (typeof mtPonerChat === 'function') mtPonerChat = (function(orig){

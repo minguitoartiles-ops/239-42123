@@ -142,18 +142,14 @@ pintarSens = (function(orig){
   };
 })(pintarSens);
 let exEntrenoAbierto = false;
-goTo = (function(orig){
-  return function(name){
-    const r = orig.apply(this, arguments);
-    if (name === 'hoy') exPintarHoyToca();
-    if (name === 'entreno' && exCliente()) {
-      // 22/10: el cliente ve sus sesiones plegadas y despliega la que quiera (ver cliente.js)
-      exBarraEntreno();
-    }
-    if (name === 'plan' && exCliente()) exPlegarComidas(exComidaAhora());
-    return r;
-  };
-})(goTo);
+fsdTras('goTo', function(r, name){
+  if (name === 'hoy') exPintarHoyToca();
+  if (name === 'entreno' && exCliente()) {
+    // 22/10: el cliente ve sus sesiones plegadas y despliega la que quiera (ver cliente.js)
+    exBarraEntreno();
+  }
+  if (name === 'plan' && exCliente()) exPlegarComidas(exComidaAhora());
+});
 renderHoy = (function(orig){ return function(){ const r = orig.apply(this, arguments); exPintarHoyToca(); return r; }; })(renderHoy);
 
 /* =========================================================
@@ -510,7 +506,7 @@ function exTabsCoach(){
   }).join('');
 }
 abrirVistaCliente = (function(orig){ return function(v){ orig(v); exTabsCoach(); }; })(abrirVistaCliente);
-goTo = (function(orig){ return function(){ const r = orig.apply(this, arguments); if (isCoachView()) exTabsCoach(); return r; }; })(goTo);
+fsdTras('goTo', function(){ if (isCoachView()) exTabsCoach(); });
 document.addEventListener('keydown', function(e){
   if (!coachActivo) return;
   const k = (e.key || '').toLowerCase();
@@ -779,4 +775,4 @@ function exPintarLogros(){
     + (ult.length ? '<div class="exg-lista">' + ult.map(function(x){ return '<div class="exg-it"><span aria-hidden="true">' + x.ico + '</span><span><b>' + esc(x.tit) + '</b><small>' + fechaCorta(x.fecha) + '</small></span></div>'; }).join('') + '</div>'
       : '<p class="exg-vacio">Completa tus entrenos, tus comidas y tu seguimiento semanal para ir sumando logros.</p>');
 }
-goTo = (function(orig){ return function(name){ const r = orig.apply(this, arguments); if (name === 'progreso') exPintarLogros(); return r; }; })(goTo);
+fsdTras('goTo', function(r, name){ if (name === 'progreso') exPintarLogros(); });

@@ -7,11 +7,12 @@ La versión sube cada 10 cambios o mejoras (norma desde la 0.47) y la tercera ci
 - 30/11/2026 · **Herramientas de calidad de las grandes empresas** en cada PR: revisor de código (ESLint), seguridad automática (CodeQL y Dependabot), diseño y rendimiento (Lighthouse) y pruebas de pantallas (62 capturas con Playwright), más unas medidas del código para vigilar el código espagueti. Viven en `pruebas/herramientas/` y `.github/`. Quitada una llamada a una función que no existe (`ruPlegableActualizar`, en cliente.js), que no hacía nada. **Norma nueva de Domingo:** revisión del código cada 10 PR (la primera, el 30/11/2026: `claude/revision-codigo-2026-11-30.md`).
 
 ## Versión 0.96 (actual)
-Cambios acumulados hacia la 0.97: **2 de 10**
+Cambios acumulados hacia la 0.97: **3 de 10**
 
 ### Hacia la 0.97
 1. 24/11/2026 · **Texto: «Pendiente» pasa a «Seguimiento sin rellenar»** en las tarjetas de Seguimientos y de la lista de Clientes (los días pasan a «último hace N días» bajo el nombre); contador, rótulo y filtro dicen «Sin rellenar». Solo cambia el texto; sigue contando 7 días o más. → 0.96.0-1 (caché)
 2. 24/11/2026 · **Barra de botones de Android en azul oscuro.** En la app instalada, Chrome pinta esa barra con el color fijo del manifiesto (era el blanco del modo claro), así que en modo oscuro salía una franja blanca abajo. Ahora es el azul oscuro de la marca en los dos modos (decisión de Domingo). Puede tardar hasta un día en verse: Chrome actualiza la app instalada por su cuenta. → **0.96.1**
+3. 30/11/2026 · **Saneamiento 1: «ir a una pantalla» sin capas.** `goTo` pasaba por 33 envolturas repartidas en 13 archivos; 24 de ellas (las que solo hacían algo *después* de cambiar de pantalla) pasan a ganchos `fsdTras('goTo', …)`, que se instalan una sola vez y aíslan los fallos (si uno falla, los demás siguen). Quedan 9 que hacen algo *antes* o deciden si se cambia de pantalla (paso 2). No cambia nada de lo que se ve: las 62 capturas salen iguales píxel a píxel que antes (salvo una animación a medias). Las pruebas de pantallas ahora también cuentan como fallo un gancho que da error. → 0.96.1-1 (caché)
 
 ## Versión 0.95 → 0.96.0
 

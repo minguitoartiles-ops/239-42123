@@ -496,13 +496,10 @@ function enviarSens(area){
   pintarSens(area);
   toast('Enviado a ' + (pro ? pro.u : 'tu equipo') + ' ✓');
 }
-goTo = (function(orig){
-  return function(n, s){
-    orig(n, s);
-    if (n === 'entreno') pintarSens('ent');
-    if (n === 'plan') pintarSens('nut');
-  };
-})(goTo);
+fsdTras('goTo', function(r, n){
+  if (n === 'entreno') pintarSens('ent');
+  if (n === 'plan') pintarSens('nut');
+});
 
 /* ---------- profesional: tarjeta del panel y ficha ---------- */
 function sensSinVer(k){
@@ -906,9 +903,7 @@ function pintarAlergiasPlan(){
   box.classList.toggle('limpio', limpio);
   box.innerHTML = '<div class="alg-banner-t">' + (limpio ? '✓' : '⚠️') + ' Alergias e intolerancias</div>' + htmlAlergiasPro(clienteActual, true);
 }
-goTo = (function(orig){
-  return function(n, s){ orig(n, s); if (n === 'perfil') pintarPerfilAlergias(); if (n === 'plan') pintarAlergiasPlan(); };
-})(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'perfil') pintarPerfilAlergias(); if (n === 'plan') pintarAlergiasPlan(); });
 (function(){
   const sh = showScreen;
   showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarAlergiasFicha(); if (id === 'app') { pintarAlergiasPlan(); pintarPerfilAlergias(); } };
@@ -1176,9 +1171,7 @@ guardarSeguimiento = (function(orig){
     }
   };
 })(guardarSeguimiento);
-goTo = (function(orig){
-  return function(n, s){ orig(n, s); if (n === 'seguimiento' && document.getElementById('sgPasos').classList.contains('sin-tocar')) vaciarPasos(); };
-})(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'seguimiento' && document.getElementById('sgPasos').classList.contains('sin-tocar')) vaciarPasos(); });
 /* la puntuación global incluye la actividad */
 puntuacionCliente = (function(orig){
   return function(k, i){

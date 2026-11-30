@@ -98,6 +98,7 @@ if (require.main === module) (async () => {
   for (const [rol, disp, opc] of casos) for (const tema of ['light', 'dark']) {
     const ctx = await b.newContext(Object.assign({ colorScheme: tema }, opc)); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
+    pg.on('console', m => { if (m.type() === 'error' && /^\[gancho /.test(m.text())) errs.push(m.text()); });   // un gancho que falla no rompe la pantalla, pero es un error
     await pg.goto(URL_APP); await pg.waitForTimeout(1000);
     await preparar(pg, rol, D);
     for (const [nombre, ir] of PANT[rol]) {
