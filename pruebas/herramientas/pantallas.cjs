@@ -101,6 +101,10 @@ if (require.main === module) (async () => {
     pg.on('pageerror', e => errs.push(e.message));
     pg.on('console', m => { if (m.type() === 'error' && /^\[gancho /.test(m.text())) errs.push(m.text()); });   // un gancho que falla no rompe la pantalla, pero es un error
     await pg.goto(URL_APP); await pg.waitForTimeout(1000);
+    // una capa puesta por fuera de los ganchos (después de instalarlos) es un fallo: la norma es engancharse con fsdTras/fsdAntes
+    (await pg.evaluate(() => Object.keys(FSD_GANCHOS).concat(Object.keys(FSD_ANTES))
+      .filter((x, i, a) => a.indexOf(x) === i && typeof window[x] === 'function' && !window[x].__fsdGanchos && !window[x].__fsdCapaPermitida)))
+      .forEach(x => errs.push('capa por fuera de los ganchos en ' + x + ' (usa fsdTras/fsdAntes)'));
     await preparar(pg, rol, D);
     // sin animaciones: así cada captura sale siempre igual y se puede comparar con la de antes (comparar.cjs)
     await pg.addStyleTag({ content: '*,*::before,*::after{animation-duration:0s !important;animation-delay:0s !important;transition-duration:0s !important;transition-delay:0s !important}' });

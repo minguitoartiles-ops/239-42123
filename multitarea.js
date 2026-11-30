@@ -214,7 +214,7 @@ if (typeof plElegir === 'function') plElegir = (function(orig){
   };
 })(plElegir);
 /* cambiar de cliente con un plan a medio editar: se guarda y se avisa antes (no se pierde nada) */
-fsdAntes('goToCliente', function(k){ if (coachEditing && clienteActual && k !== clienteActual) editarPlan(); });
+fsdAntes('goToCliente', function(k){ if (coachEditing && clienteActual && k !== clienteActual) { try { editarPlan(); } catch(e){ fsdFalloGancho('goToCliente', e); } } });
 /* «Chat» desde la ficha con el chat ya a la derecha: solo lleva el cursor a escribir */
 verConversacion = (function(orig){
   return function(){
