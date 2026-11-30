@@ -1,0 +1,13 @@
+{
+  "name": "fitnessindramas-herramientas",
+  "private": true,
+  "description": "Herramientas de calidad que solo se usan en GitHub (no van dentro de la app): revisor de código y pruebas de pantallas.",
+  "scripts": {
+    "revisar": "cd ../.. && pruebas/herramientas/node_modules/.bin/eslint -c pruebas/herramientas/eslint.config.mjs *.js",
+    "pantallas": "node pantallas.cjs ../.."
+  },
+  "devDependencies": {
+    "eslint": "10.1.0",
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,110 @@
+# Calidad del código y de las pantallas en cada PR (herramientas de las grandes empresas, 30/11/2026):
+#   · Revisor de código (ESLint): bloquea si hay errores de verdad; lo mejorable sale como aviso.
+#   · Pruebas de pantallas (Playwright): 62 capturas en móvil y ordenador, claro y oscuro; bloquea si algo
+#     se sale, hay texto aplastado o la app da un error. Las capturas quedan en «Artifacts».
+#   · Diseño y rendimiento (Lighthouse, de Google): velocidad, accesibilidad y buenas prácticas; solo avisa.
+#   · Medidas del código: números para vigilar el código espagueti (salen en el resumen; no bloquean).
+# Las herramientas viven en pruebas/herramientas/ y no se publican con la app.
+name: Calidad
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisor:
+    name: Revisor de código
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Dependencias exactas (las del package-lock.json, sin scripts)
+        working-directory: pruebas/herramientas
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            echo "Falta package-lock.json en el repositorio. Generado (base64) entre las marcas:"
+            echo "=== INICIO LOCK ==="; base64 -w0 package-lock.json; echo; echo "=== FIN LOCK ==="
+            exit 1
+          fi
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Firmas de los paquetes descargados
+        working-directory: pruebas/herramientas
+        run: npm audit signatures
+
+      - name: ESLint
+        run: pruebas/herramientas/node_modules/.bin/eslint -c pruebas/herramientas/eslint.config.mjs *.js
+
+      - name: Medidas del código
+        run: node pruebas/herramientas/medir_codigo.mjs .
+
+  pantallas:
+    name: Pruebas de pantallas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Dependencias exactas (las del package-lock.json, sin scripts)
+        working-directory: pruebas/herramientas
+        run: |
+          test -f package-lock.json || { echo "::error::Falta package-lock.json (lo genera el paso «Revisor de código»)"; exit 1; }
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit signatures
+
+      - name: Navegador Chromium para las pruebas
+        working-directory: pruebas/herramientas
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Recorrer las pantallas
+        working-directory: pruebas/herramientas
+        run: node pantallas.cjs ../..
+
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-pantallas
+          path: |
+            pruebas/herramientas/capturas/
+            pruebas/herramientas/resultado.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+  lighthouse:
+    name: Diseño y rendimiento
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Lighthouse (velocidad, accesibilidad y buenas prácticas)
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # v12
+        with:
+          configPath: ./pruebas/herramientas/lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: false

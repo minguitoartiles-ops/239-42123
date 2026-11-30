@@ -961,7 +961,6 @@ function clSinEdicion(){
   document.querySelectorAll('.chip-add').forEach(function(el){ el.style.display = 'none'; });
   app.classList.remove('coach-edit');
   try { closeExercisePicker(); closeFoodPicker(); cerrarVideoModal(); } catch(e){}
-  try { ruPlegableActualizar && ruPlegableActualizar(); } catch(e){}
 }
 enterApp = (function(orig){ return function(){ clSinEdicion(); const r = orig.apply(this, arguments); clSinEdicion(); return r; }; })(enterApp);
 goTo = (function(orig){ return function(){ if (window.fsdSesionCliente) clSinEdicion(); return orig.apply(this, arguments); }; })(goTo);

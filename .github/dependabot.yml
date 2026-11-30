@@ -1,0 +1,21 @@
+# Dependabot (GitHub): avisa de fallos de seguridad en las librerías y propone actualizarlas con un PR.
+# Una vez por semana y agrupadas, para no llenar de PR. Cada PR suyo pasa las mismas pruebas que los nuestros.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /backend
+    schedule: { interval: weekly, day: monday }
+    groups: { backend: { patterns: ['*'] } }
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: npm
+    directory: /pruebas/herramientas
+    schedule: { interval: weekly, day: monday }
+    groups: { herramientas: { patterns: ['*'] } }
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups: { acciones: { patterns: ['*'] } }
+    open-pull-requests-limit: 2
