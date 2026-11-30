@@ -893,16 +893,10 @@ function puPlegarSesiones(){
     if (body && head && body.style.display !== 'none') toggleSesion(head);
   });
 }
-goTo = (function(orig){
-  return function(name){
-    const r = orig.apply(this, arguments);
-    try {
-      if (name === 'plan') puPlegarComidas();
-      if (name === 'entreno') puPlegarSesiones();
-    } catch(e){}
-    return r;
-  };
-})(goTo);
+fsdTras('goTo', function(r, name){
+  if (name === 'plan') puPlegarComidas();
+  if (name === 'entreno') puPlegarSesiones();
+});
 /* ficha del cliente: cada vez que se abre (también al volver de su plan o de su chat), todo plegado */
 goToCliente = (function(orig){ return function(){ try { fpReiniciar(); } catch(e){} return orig.apply(this, arguments); }; })(goToCliente);
 backToCliente = (function(orig){ return function(){ try { fpReiniciar(); } catch(e){} const r = orig.apply(this, arguments); try { fpAplicar(); } catch(e){} return r; }; })(backToCliente);
@@ -1261,13 +1255,7 @@ abrirVistaCliente = (function(orig){
     return r;
   };
 })(abrirVistaCliente);
-goTo = (function(orig){
-  return function(n){
-    const r = orig.apply(this, arguments);
-    if (n === 'chat') puPegarAbajo();
-    return r;
-  };
-})(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'chat') puPegarAbajo(); });
 
 /* 8/11 · Seguimientos de un cliente (profesionales): cada semana se pliega y despliega tocando su título
    (pedido por Domingo). Al abrir, la más reciente sale desplegada y las demás plegadas; lo que cada uno

@@ -408,8 +408,7 @@ function avisoDelSistema(dest, tipo, titulo, texto){
 
 /* repintar al moverse por la app */
 (function(){
-  const g = goTo;
-  goTo = function(n, s){ g(n, s); pintarCampanas(); };
+  fsdTras('goTo', function(){ pintarCampanas(); });
   const sh = showScreen;
   showScreen = function(id){ sh(id); pintarCampanas(); };
 })();

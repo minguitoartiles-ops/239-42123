@@ -57,14 +57,10 @@ meterEnChat = (function(orig){
 })(meterEnChat);
 
 /* el cliente abre el chat → todo leído */
-goTo = (function(orig){
-  return function(n){
-    const r = orig.apply(this, arguments);
-    if (n === 'chat' && window.fsdSesionCliente && !isCoachView()) clChatLeido(clienteActual);
-    clPintarChat();
-    return r;
-  };
-})(goTo);
+fsdTras('goTo', function(r, n){
+  if (n === 'chat' && window.fsdSesionCliente && !isCoachView()) clChatLeido(clienteActual);
+  clPintarChat();
+});
 pintarCampanas = (function(orig){
   return function(){ const r = orig.apply(this, arguments); clPintarChat(); return r; };
 })(pintarCampanas);
@@ -968,17 +964,11 @@ goTo = (function(orig){ return function(){ if (window.fsdSesionCliente) clSinEdi
 /* ---------- 21/10 · Entrar al plan desde el chat = igual que desde el cliente ----------
    En la vista del profesional, al cambiar con las pestañas (Chat → Entrenamiento o Nutrición) a SU área,
    se abre como desde la ficha: directamente en modo edición, con el mismo formato (columnas, líneas plegadas…). */
-goTo = (function(orig){
-  return function(n){
-    const r = orig.apply(this, arguments);
-    try {
-      if (!isCoachView() || coachEditing || !coachActivo || !clienteActual) return r;
-      const mia = coachActivo.rol === 'dietista' ? 'plan' : 'entreno';
-      if (n === mia && document.getElementById('app').style.display !== 'none') editarPlan();
-    } catch(e){}
-    return r;
-  };
-})(goTo);
+fsdTras('goTo', function(r, n){
+  if (!isCoachView() || coachEditing || !coachActivo || !clienteActual) return;
+  const mia = coachActivo.rol === 'dietista' ? 'plan' : 'entreno';
+  if (n === mia && document.getElementById('app').style.display !== 'none') editarPlan();
+});
 
 /* ---------- 21/10 · Domingo: pestaña «Entrenamientos» debajo de Clientes ----------
    Lista de clientes con foto, buscador y estado de su rutina; un toque abre su entreno directamente
@@ -1176,9 +1166,7 @@ function chIrAlFijado(){
   mjCerrarHoja('chatFicha');
   const p = document.getElementById('cmPin'); if (p) p.click();
 }
-goTo = (function(orig){
-  return function(n){ const r = orig.apply(this, arguments); if (n === 'chat') { try { chCabPintar(); } catch(e){} } return r; };
-})(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'chat') chCabPintar(); });
 ['abrirVistaCliente', 'abrirChatPro', 'mtPonerChat', 'goToCliente'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const orig = window[n];

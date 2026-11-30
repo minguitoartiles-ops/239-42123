@@ -475,7 +475,7 @@ cargarPlan = (function(orig){
     enRenumerar(); enTodoSync(); enPrepararEdicion();
   };
 })(cargarPlan);
-goTo = (function(orig){ return function(n, s){ orig(n, s); if (n === 'entreno') { enTodoSync(); enPrepararEdicion(); } }; })(goTo);
+fsdTras('goTo', function(r, n){ if (n === 'entreno') { enTodoSync(); enPrepararEdicion(); } });
 
 /* cambio de semana: también se vacían las repeticiones hechas (se guardan antes en el registro) */
 mjCambioDeSemana = (function(orig){
@@ -1250,7 +1250,7 @@ function enUndoPintar(){
 })();
 editarPlan = (function(orig){ return function(){ orig(); enUndoReiniciar(); }; })(editarPlan);
 cargarPlan = (function(orig){ return function(k){ orig(k); enUndoReiniciar(); }; })(cargarPlan);
-goTo = (function(orig){ return function(){ const r = orig.apply(this, arguments); const v = enUndoVista(); if (coachEditing && v && !enUndoUlt[v]) enUndoUlt[v] = enUndoFoto(v); enUndoPintar(); return r; }; })(goTo);
+fsdTras('goTo', function(){ const v = enUndoVista(); if (coachEditing && v && !enUndoUlt[v]) enUndoUlt[v] = enUndoFoto(v); enUndoPintar(); });
 document.addEventListener('keydown', function(e){
   if (!coachEditing || !enUndoVista()) return;
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) {

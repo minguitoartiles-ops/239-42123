@@ -11,7 +11,7 @@ const css = readdirSync(RAIZ).filter((f) => f.endsWith('.css')).sort();
 const leer = (f) => readFileSync(path.join(RAIZ, f), 'utf8');
 const contar = (txt, re) => (txt.match(re) || []).length;
 
-let lineas = 0, envolturas = 0, onclick = 0, innerHTML = 0, esperas = 0, desactivado = 0;
+let lineas = 0, envolturas = 0, ganchos = 0, onclick = 0, innerHTML = 0, esperas = 0, desactivado = 0;
 const porFuncion = new Map(), grandes = [];
 for (const f of js) {
   const t = leer(f), n = t.split('\n').length;
@@ -20,6 +20,7 @@ for (const f of js) {
   for (const m of t.matchAll(/^\s*(?:window\.)?([A-Za-z_$][\w$]*)\s*=\s*\(function\s*\(/gm)) {
     envolturas++; porFuncion.set(m[1], (porFuncion.get(m[1]) || 0) + 1);
   }
+  ganchos += contar(t, /fsdTras\(/g);
   onclick += contar(t, /onclick="/g);
   innerHTML += contar(t, /innerHTML\s*\+?=/g);
   esperas += contar(t, /setTimeout\(/g);
@@ -33,6 +34,7 @@ const masEnvueltas = [...porFuncion.entries()].sort((a, b) => b[1] - a[1]).slice
 const filas = [
   ['Archivos JavaScript', js.length], ['Líneas de JavaScript', lineas], ['Scripts que carga index.html', scripts],
   ['Funciones envueltas por otras (parches encadenados)', envolturas], ['Las más envueltas', masEnvueltas],
+  ['Ganchos fsdTras (la forma ordenada de engancharse)', ganchos],
   ['Archivos de más de 1500 líneas', grandes.join(', ') || 'ninguno'], ['«!important» en el CSS', importantes],
   ['onclick dentro del HTML generado', onclick], ['Asignaciones a innerHTML', innerHTML], ['Esperas con setTimeout', esperas],
   ['Bloques desactivados con if (false…)', desactivado],
