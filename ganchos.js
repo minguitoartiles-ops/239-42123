@@ -19,6 +19,8 @@
        lleva su propio try.
    Cada «después» corre aislado: si uno falla, los demás siguen, la pantalla no se rompe y el error sale en
    la consola como «[gancho …]» (las pruebas de pantallas lo cuentan como fallo).
+   fsdTras(nombre, fn, 'fuera') registra un «después» que corre al final de todo y que ningún corte salta (como
+   los ganchos de antes del 30/11, que eran la capa más exterior).
    fsdLlamada() devuelve un objeto propio de la llamada en curso, para pasar datos de un «antes» a su
    «después» (por ejemplo, en qué pantalla se estaba antes de cambiar).
    ========================================================= */
@@ -28,12 +30,16 @@ const FSD_LLAMADAS = [];
 const FSD_ENVUELTAS = {};   // funciones que ya tienen la capa de ganchos
 let fsdGanchosListos = false;
 let fsdGanchoN = 0;         // orden de registro (sustituye al orden de las capas)
-function fsdRegistrar(lista, nombre, fn){
-  fn.__fsdN = ++fsdGanchoN;
-  (lista[nombre] = lista[nombre] || []).push(fn);
+function fsdRegistrar(lista, nombre, fn, fuera){
+  const g = function(){ return fn.apply(this, arguments); };   // propio de este registro (la misma función puede engancharse a varias)
+  g.__fsdN = ++fsdGanchoN + (fuera ? 1e9 : 0);                 // «fuera»: como la capa más exterior, al final y sin cortes que lo salten
+  (lista[nombre] = lista[nombre] || []).push(g);
   if (fsdGanchosListos) fsdEnvolver(nombre);
 }
-function fsdTras(nombre, fn){ fsdRegistrar(FSD_GANCHOS, nombre, fn); }
+function fsdOrden(lista){   // por n.º de registro (los «fuera», al final)
+  return lista.slice().sort(function(a, b){ return a.__fsdN - b.__fsdN; });
+}
+function fsdTras(nombre, fn, donde){ fsdRegistrar(FSD_GANCHOS, nombre, fn, donde === 'fuera'); }
 function fsdAntes(nombre, fn){ fsdRegistrar(FSD_ANTES, nombre, fn); }
 function fsdLlamada(){ return FSD_LLAMADAS[FSD_LLAMADAS.length - 1] || {}; }
 function fsdFalloGancho(nombre, e){ try { console.error('[gancho ' + nombre + ']', e); } catch(_){} }
@@ -54,7 +60,7 @@ function fsdEnvolver(nombre){
       }
       if (!corte) r = orig.apply(this, arguments);
       const tras = [r].concat(args);
-      (FSD_GANCHOS[nombre] || []).forEach(function(f){
+      fsdOrden(FSD_GANCHOS[nombre] || []).forEach(function(f){
         if (f.__fsdN < corte) return;                      // los «de dentro» de un corte no corren
         try { f.apply(this, tras); } catch(e){ fsdFalloGancho(nombre, e); }
       }, this);

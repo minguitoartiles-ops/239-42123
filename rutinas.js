@@ -89,7 +89,7 @@ function ruPintar(){
   });
 }
 enTodoSync = (function(orig){ return function(){ orig(); ruPintar(); }; })(enTodoSync);
-editarPlan = (function(orig){ return function(){ orig(); ruPintar(); Array.prototype.forEach.call(contEnt().querySelectorAll('.ru-video'), function(x){ x.remove(); }); }; })(editarPlan);
+fsdTras('editarPlan', function(){ ruPintar(); Array.prototype.forEach.call(contEnt().querySelectorAll('.ru-video'), function(x){ x.remove(); }); });
 
 /* vídeo: YouTube, Vimeo, Instagram, Google Drive o cualquier enlace */
 function ruEmbed(u){

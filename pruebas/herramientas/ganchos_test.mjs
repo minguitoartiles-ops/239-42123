@@ -99,3 +99,12 @@ test('una capa puesta encima después de instalar no hace que los ganchos corran
                irA('hoy');`);
   assert.deepEqual(c.traza, ['irA:hoy', 'gancho', 'gancho2']);
 });
+
+test('un «después» registrado «fuera» corre al final y ningún corte lo salta (como la capa más exterior)', () => {
+  const c = app();
+  ejecutar(c, `fsdTras('irA', function(){ traza.push('fuera'); }, 'fuera');
+               fsdTras('irA', function(){ traza.push('normal'); });
+               fsdAntes('irA', function(p){ if (p === 'bloqueada') return false; });
+               fsdInstalarGanchos(); irA('hoy'); irA('bloqueada');`);
+  assert.deepEqual(c.traza, ['irA:hoy', 'normal', 'fuera', 'fuera']);
+});

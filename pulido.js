@@ -768,12 +768,10 @@ function pcUnidades(nut){
   return u;
 }
 let pcAntes = null;
-editarPlan = (function(orig){
-  return function(){
-    if (!coachEditing) { try { pcAntes = { ent: (sincronizarInputs(contEnt()), pcUnidades(false)), nut: (sincronizarInputs(contNut()), pcUnidades(true)) }; } catch(e){ pcAntes = null; } }
-    try { return orig.apply(this, arguments); } finally { if (!coachEditing) pcAntes = null; }
-  };
-})(editarPlan);
+fsdTras('editarPlan', function(){ if (!coachEditing) pcAntes = null; });
+fsdAntes('editarPlan', function(){
+  if (!coachEditing) { try { pcAntes = { ent: (sincronizarInputs(contEnt()), pcUnidades(false)), nut: (sincronizarInputs(contNut()), pcUnidades(true)) }; } catch(e){ pcAntes = null; } }
+});
 function pcDiff(nut){
   const a = pcAntes && pcAntes[nut ? 'nut' : 'ent']; if (!a) return null;
   const d = pcUnidades(nut), cambios = [], quitados = [], usados = {};

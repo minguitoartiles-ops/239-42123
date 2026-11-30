@@ -224,26 +224,26 @@ function huellaPlan(cont){
   return c.innerHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
 }
 function fotoPlan(){ try { sincronizarInputs(contEnt()); sincronizarInputs(contNut()); } catch(e){} return huellaPlan(contEnt()) + '|' + huellaPlan(contNut()); }
-editarPlan = (function(orig){
-  return function(){
-    const empezando = !coachEditing;
-    const vista = vistaActual;
-    if (empezando) fotoPlanAntes = fotoPlan();
-    orig();
-    if (!empezando && fotoPlanAntes !== null && clienteActual && coachActivo) {
-      const cambio = fotoPlan() !== fotoPlanAntes;
-      fotoPlanAntes = null;
-      if (!cambio && typeof toast === 'function') toast('Sin cambios: no se ha avisado al cliente');
-      if (cambio) {
-        const nut = vista === 'plan';
-        if (typeof toast === 'function') toast('Cambios guardados y ' + ((clientesData[clienteActual] || {}).nombre || 'el cliente') + ' avisado');
-        crearAviso(claveCliente(clienteActual), 'plan',
-          (nut ? 'Tu plan de nutrición' : 'Tu entrenamiento') + ' se ha actualizado',
-          coachActivo.u + ' ha hecho cambios. Échales un vistazo.', { vista: nut ? 'plan' : 'entreno' });
-      }
+fsdTras('editarPlan', function(){
+  const c = fsdLlamada();
+  if (!c.avEmpezando && fotoPlanAntes !== null && clienteActual && coachActivo) {
+    const cambio = fotoPlan() !== fotoPlanAntes;
+    fotoPlanAntes = null;
+    if (!cambio && typeof toast === 'function') toast('Sin cambios: no se ha avisado al cliente');
+    if (cambio) {
+      const nut = c.avVista === 'plan';
+      if (typeof toast === 'function') toast('Cambios guardados y ' + ((clientesData[clienteActual] || {}).nombre || 'el cliente') + ' avisado');
+      crearAviso(claveCliente(clienteActual), 'plan',
+        (nut ? 'Tu plan de nutrición' : 'Tu entrenamiento') + ' se ha actualizado',
+        coachActivo.u + ' ha hecho cambios. Échales un vistazo.', { vista: nut ? 'plan' : 'entreno' });
     }
-  };
-})(editarPlan);
+  }
+});
+fsdAntes('editarPlan', function(){
+  const c = fsdLlamada();
+  c.avEmpezando = !coachEditing; c.avVista = vistaActual;
+  if (c.avEmpezando) fotoPlanAntes = fotoPlan();
+});
 
 /* Seguimiento enviado por el cliente → avisa a los dos profesionales */
 fsdTras('guardarSeguimiento', function(){
