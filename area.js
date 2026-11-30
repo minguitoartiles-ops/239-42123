@@ -46,7 +46,8 @@ function arLimpiarFicha(){
   const fe = document.querySelector('#fichaEntrenoRes .fe-card');
   if (fe && r === 'dietista') { fe.removeAttribute('onclick'); fe.removeAttribute('role'); fe.removeAttribute('tabindex'); fe.classList.add('ar-solo-ver'); const l = fe.querySelector('.fe-top .lnk'); if (l) l.textContent = 'Resumen · lo edita Domingo'; }
 }
-['enPintarFicha', 'nuPintarFicha', 'enPintarEntrenoFicha', 'goToCliente'].forEach(function(n){
+fsdTras('goToCliente', function(){ arLimpiarFicha(); });
+['enPintarFicha', 'nuPintarFicha', 'enPintarEntrenoFicha'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const o = window[n]; window[n] = function(){ const x = o.apply(this, arguments); try { arLimpiarFicha(); } catch(e){} return x; };
 });

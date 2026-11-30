@@ -264,19 +264,16 @@ function pintarProgreso(){
 }
 
 /* ---------- ficha del coach: peso del último seguimiento ---------- */
-goToCliente = (function(orig){
-  return function(key){
-    orig(key);
-    const lista = SEGUIMIENTOS[key] || [];
-    const pesos = lista.slice().reverse().filter(function(r){ return r.med && r.med.peso != null; });
-    if (pesos.length) {
-      setTxt('cd-peso', fmtNum(pesos[pesos.length - 1].med.peso) + ' kg');
-      setTxt('cd-pesoDelta', pesos.length > 1
-        ? difTxt(pesos[pesos.length - 1].med.peso - pesos[0].med.peso, 'kg') + ' desde el primer seguimiento'
-        : 'Primer seguimiento');
-    }
-  };
-})(goToCliente);
+fsdTras('goToCliente', function(r, key){
+  const lista = SEGUIMIENTOS[key] || [];
+  const pesos = lista.slice().reverse().filter(function(s){ return s.med && s.med.peso != null; });
+  if (pesos.length) {
+    setTxt('cd-peso', fmtNum(pesos[pesos.length - 1].med.peso) + ' kg');
+    setTxt('cd-pesoDelta', pesos.length > 1
+      ? difTxt(pesos[pesos.length - 1].med.peso - pesos[0].med.peso, 'kg') + ' desde el primer seguimiento'
+      : 'Primer seguimiento');
+  }
+});
 
 /* ---------- perfil con datos reales ---------- */
 pintarCliente = (function(orig){
@@ -558,13 +555,10 @@ function contarMensajes(k){
   tmp.innerHTML = html;
   return tmp.querySelectorAll('.bubble').length;
 }
-goToCliente = (function(orig){
-  return function(key){
-    orig(key);
-    setTxt('fichaSegN', (SEGUIMIENTOS[key] || []).length);
-    setTxt('fichaChatN', contarMensajes(key));
-  };
-})(goToCliente);
+fsdTras('goToCliente', function(r, key){
+  setTxt('fichaSegN', (SEGUIMIENTOS[key] || []).length);
+  setTxt('fichaChatN', contarMensajes(key));
+});
 
 /* Dos pestañas del mismo navegador (p. ej. cliente y profesional) se actualizan solas */
 window.addEventListener('storage', function(e){
@@ -756,9 +750,7 @@ function enviarCodigoCoach(){
     });
   } else copiarTexto(texto);
 }
-goToCliente = (function(orig){
-  return function(key){ orig(key); ocultarCodigoCoach(); };
-})(goToCliente);
+fsdTras('goToCliente', function(){ ocultarCodigoCoach(); });
 
 /* =========================================================
    Foto de perfil (clientes y profesionales) para las conversaciones

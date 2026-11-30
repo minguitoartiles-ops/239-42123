@@ -928,7 +928,7 @@ atrasPorNiveles = (function(orig){
     orig();
   };
 })(atrasPorNiveles);
-goToCliente = (function(orig){ return function(k){ enPlanDesdeTab = false; orig(k); }; })(goToCliente);
+fsdAntes('goToCliente', function(){ enPlanDesdeTab = false; });
 /* el plan abierto con las flechas ‹ › sigue en modo edición */
 nuOtroCliente = (function(orig){
   return function(dir){
@@ -1084,7 +1084,8 @@ function enLapizNombre(){
   const sh = showScreen;
   showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') enPintarFicha(); if (id === 'view-coach-planes') enPintarPlanes(); };
 })();
-goToCliente = (function(orig){ return function(k){ const cambia = k !== clienteActual; orig(k); if (cambia) enSeccion = 'todo'; enPintarFicha(); }; })(goToCliente);
+fsdAntes('goToCliente', function(k){ fsdLlamada().enCambia = k !== clienteActual; });
+fsdTras('goToCliente', function(){ if (fsdLlamada().enCambia) enSeccion = 'todo'; enPintarFicha(); });
 /* 26/10 · fuera el botón «🏋️ Entreno / 🍽️ Plan» de la tarjeta: se entra por la tarjeta (ficha) y sus accesos */
 actualizarPanel();
 

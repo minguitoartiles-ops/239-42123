@@ -195,7 +195,7 @@ pantallaVisible = (function(orig){
   };
 })();
 fsdTras('goTo', function(){ if (coachActivo) escLayout(); });
-goToCliente = (function(orig){ return function(k){ orig(k); escAgruparFicha(); escMarcarElegido(); }; })(goToCliente);
+fsdTras('goToCliente', function(){ escAgruparFicha(); escMarcarElegido(); });
 pintarListaClientes = (function(orig){ return function(){ orig(); escMarcarElegido(); escBuscador(); }; })(pintarListaClientes);
 if (typeof pintarChatsPro === 'function') pintarChatsPro = (function(orig){ return function(){ orig(); escMarcarElegido(); }; })(pintarChatsPro);
 ESC_MQ.addEventListener ? ESC_MQ.addEventListener('change', escLayout) : ESC_MQ.addListener(escLayout);

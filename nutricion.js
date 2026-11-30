@@ -560,7 +560,7 @@ function nuPintarFicha(){
   box.innerHTML = '<div class="alta-label">Nutrición</div><div class="nu-vista" onclick="goToPlanCoach()" role="button" tabindex="0" aria-label="Abrir el plan nutricional">'
     + '<div class="nu-vista-h"><span>🍽️ Nutrición de un vistazo</span><span class="lnk">Abrir plan ›</span></div>' + nuHtmlResumen(k, false) + '</div>';
 }
-goToCliente = (function(orig){ return function(k){ orig(k); nuPintarFicha(); }; })(goToCliente);
+fsdTras('goToCliente', function(){ nuPintarFicha(); });
 (function(){
   const sh = showScreen;
   showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') nuPintarFicha(); };

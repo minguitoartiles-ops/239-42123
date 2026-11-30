@@ -370,9 +370,7 @@ if (svActivo() && typeof svChPintar === 'function') {
    cuestionario, sus alergias y sus permisos (antes solo al abrir la app), y se vuelve a pintar.
    ========================================================= */
 if (svActivo() && typeof goToCliente === 'function') {
-  goToCliente = (function(orig){
-    return function(k){
-      const r = orig.apply(this, arguments);
+  fsdTras('goToCliente', function(r, k){
       if (coachActivo) {
         Promise.all([svSaTraer(), svCsTraer()]).then(function(){
           if (clienteActual !== k || typeof pantallaVisible !== 'function' || pantallaVisible() !== 'view-coach-cliente') return;
@@ -380,7 +378,5 @@ if (svActivo() && typeof goToCliente === 'function') {
           try { pintarImagenFicha(); } catch(e){}
         });
       }
-      return r;
-    };
-  })(goToCliente);
+  });
 }

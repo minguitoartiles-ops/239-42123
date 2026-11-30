@@ -197,14 +197,8 @@ function fpAplicar(){
   });
 }
 function fpReiniciar(){ fpAbiertos = {}; }
-goToCliente = (function(orig){
-  return function(k){
-    if (k !== fpCliente) { fpReiniciar(); fpCliente = k; }
-    const r = orig.apply(this, arguments);
-    fpAplicar();
-    return r;
-  };
-})(goToCliente);
+fsdAntes('goToCliente', function(k){ if (k !== fpCliente) { fpReiniciar(); fpCliente = k; } });
+fsdTras('goToCliente', function(){ fpAplicar(); });
 backToPanel = (function(orig){ return function(){ fpReiniciar(); fpCliente = null; return orig.apply(this, arguments); }; })(backToPanel);
 if (typeof enPintarFicha === 'function') enPintarFicha = (function(orig){ return function(){ const r = orig.apply(this, arguments); fpAplicar(); return r; }; })(enPintarFicha);
 if (typeof enAplicarSeccion === 'function') enAplicarSeccion = (function(orig){ return function(){ const r = orig.apply(this, arguments); fpAplicar(); return r; }; })(enAplicarSeccion);
@@ -765,7 +759,7 @@ function clMarcarEnLista(){
     if (r.top < rs.top + 8 || r.bottom > rs.bottom - 8) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 }
-goToCliente = (function(orig){ return function(){ const r = orig.apply(this, arguments); setTimeout(clMarcarEnLista, 30); return r; }; })(goToCliente);
+fsdTras('goToCliente', function(){ setTimeout(clMarcarEnLista, 30); });
 /* #139 emojis: los del teclado del dispositivo */
 if (typeof toggleEmojis === 'function') toggleEmojis = function(){ const i = document.getElementById('chatInput'); if (i) i.focus(); };
 
@@ -1164,7 +1158,8 @@ function chIrAlFijado(){
   const p = document.getElementById('cmPin'); if (p) p.click();
 }
 fsdTras('goTo', function(r, n){ if (n === 'chat') chCabPintar(); });
-['abrirVistaCliente', 'abrirChatPro', 'mtPonerChat', 'goToCliente'].forEach(function(n){
+fsdTras('goToCliente', function(){ chCabPintar(); });
+['abrirVistaCliente', 'abrirChatPro', 'mtPonerChat'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const orig = window[n];
   window[n] = function(){ const r = orig.apply(this, arguments); try { chCabPintar(); } catch(e){} return r; };
