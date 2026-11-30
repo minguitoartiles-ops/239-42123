@@ -131,12 +131,9 @@ function svEntrarPro(p){
 }
 
 /* Nadie entra al panel en modo servidor sin haber pasado por el servidor */
-entrarComo = (function(orig){
-  return function(){
-    if (svActivo() && !svPermitirEntrada) { try { toast('En modo servidor hay que entrar con correo y contraseña'); } catch(e){} return; }
-    return orig.apply(this, arguments);
-  };
-})(entrarComo);
+fsdAntes('entrarComo', function(){
+  if (svActivo() && !svPermitirEntrada) { try { toast('En modo servidor hay que entrar con correo y contraseña'); } catch(e){} return false; }
+});
 
 /* Cerrar sesión (a mano o por inactividad) también la cierra en el servidor */
 coachLogout = (function(orig){

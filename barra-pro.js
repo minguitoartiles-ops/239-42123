@@ -67,18 +67,12 @@
   if (rcVolver) { rcVolver.removeAttribute('onclick'); rcVolver.addEventListener('click', function(){ atrasPorNiveles(); }); }
 
   /* Recetas para clientes: acceso en la pestaña «Nutrición» de Fátima (en el móvil) */
-  if (typeof enPintarPlanes === 'function') enPintarPlanes = (function(orig){
-    return function(){
-      const r = orig.apply(this, arguments);
-      try {
-        const cont = document.getElementById('planesPro');
-        const fatima = coachActivo && coachActivo.rol === 'dietista' && !(typeof arRol === 'function' && arRol() === 'entrenador');
-        if (cont && fatima && !esEsc() && typeof rcDatos === 'function' && !cont.querySelector('.pro-recetas')) {
-          const n = rcDatos().lista.length;
-          cont.insertAdjacentHTML('afterbegin', '<div class="list-group pro-recetas"><button type="button" class="list-row" onclick="abrirTabPro(\'recetas\')"><span>Recetas para clientes</span><span class="ajx-acts">' + (n ? '<span class="rc-num">' + n + '</span>' : '') + '<span class="chev" aria-hidden="true">›</span></span></button></div>');
-        }
-      } catch(e){}
-      return r;
-    };
-  })(enPintarPlanes);
+  fsdTras('enPintarPlanes', function(){
+    const cont = document.getElementById('planesPro');
+    const fatima = coachActivo && coachActivo.rol === 'dietista' && !(typeof arRol === 'function' && arRol() === 'entrenador');
+    if (cont && fatima && !esEsc() && typeof rcDatos === 'function' && !cont.querySelector('.pro-recetas')) {
+      const n = rcDatos().lista.length;
+      cont.insertAdjacentHTML('afterbegin', '<div class="list-group pro-recetas"><button type="button" class="list-row" onclick="abrirTabPro(\'recetas\')"><span>Recetas para clientes</span><span class="ajx-acts">' + (n ? '<span class="rc-num">' + n + '</span>' : '') + '<span class="chev" aria-hidden="true">›</span></span></button></div>');
+    }
+  });
 })();

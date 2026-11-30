@@ -104,6 +104,7 @@ if (typeof enPintarPlanes === 'function') enPintarPlanes = (function(orig){
     return r;
   }); };
 })(enPintarPlanes);
+enPintarPlanes.__fsdCapaPermitida = true;   // envuelve la llamada entera (pinta sin parpadeo, ganchos incluidos): puede ir encima de los ganchos
 /* lista de chats */
 if (typeof pintarChatsPro === 'function') pintarChatsPro = (function(orig){
   return function(){ const a = arguments, s = this; return fsdSinParpadeo(['chatsPro'], function(){ return orig.apply(s, a); }); };

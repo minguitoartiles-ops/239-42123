@@ -51,6 +51,9 @@ jobs:
       - name: ESLint
         run: pruebas/herramientas/node_modules/.bin/eslint -c pruebas/herramientas/eslint.config.mjs *.js
 
+      - name: Pruebas del sistema de ganchos
+        run: node --test pruebas/herramientas/ganchos_test.mjs
+
       - name: Medidas del código
         run: node pruebas/herramientas/medir_codigo.mjs .
 

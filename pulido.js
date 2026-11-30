@@ -214,8 +214,10 @@ pintarSuscripcionFicha = (function(orig){
 /* las tarjetas de adherencia pueden quedar fuera del documento entre pintadas (p. ej. al desplegar Pagos);
    antes de abrir una ficha se devuelven a su sitio para que se puedan rellenar */
 fsdAntes('goToCliente', function(){
-  const v = document.getElementById('view-coach-cliente');
-  if (v && typeof fpAdh === 'object') ['e', 'n'].forEach(function(t){ const w = fpAdh[t]; if (w && !w.isConnected) v.appendChild(w); });
+  try {
+    const v = document.getElementById('view-coach-cliente');
+    if (v && typeof fpAdh === 'object') ['e', 'n'].forEach(function(t){ const w = fpAdh[t]; if (w && !w.isConnected) v.appendChild(w); });
+  } catch(e){ fsdFalloGancho('goToCliente', e); }
 });
 
 /* =========================================================
@@ -690,7 +692,7 @@ fpOrdenarArriba = (function(orig){
   };
 })(fpOrdenarArriba);
 /* sin filtros en la ficha: siempre se ve todo */
-fsdAntes('goToCliente', function(){ if (typeof enSeccion !== 'undefined' && enSeccion !== 'todo') enSeccion = 'todo'; });
+fsdAntes('goToCliente', function(){ try { if (typeof enSeccion !== 'undefined' && enSeccion !== 'todo') enSeccion = 'todo'; } catch(e){ fsdFalloGancho('goToCliente', e); } });
 
 /* 25/10 · móvil: con el teclado abierto se oculta la barra de pestañas para dejar sitio a lo que se escribe */
 (function(){
@@ -893,7 +895,7 @@ fsdTras('goTo', function(r, name){
   if (name === 'entreno') puPlegarSesiones();
 });
 /* ficha del cliente: cada vez que se abre (también al volver de su plan o de su chat), todo plegado */
-fsdAntes('goToCliente', function(){ fpReiniciar(); });
+fsdAntes('goToCliente', function(){ try { fpReiniciar(); } catch(e){ fsdFalloGancho('goToCliente', e); } });
 backToCliente = (function(orig){ return function(){ try { fpReiniciar(); } catch(e){} const r = orig.apply(this, arguments); try { fpAplicar(); } catch(e){} return r; }; })(backToCliente);
 /* Ajustes: todos los apartados cerrados y sin recordar cuáles se abrieron */
 if (typeof exAjGuardar === 'function') exAjGuardar = function(){};
