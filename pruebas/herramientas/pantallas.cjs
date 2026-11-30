@@ -9,7 +9,8 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
 const RAIZ = path.resolve(process.argv[2] || '../..');
 const srv = http.createServer((q, r) => { let p = path.join(RAIZ, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html';
   if (!p.startsWith(RAIZ + path.sep)) { r.statusCode = 403; return r.end(); }
-  fs.readFile(p, (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', {'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'}[path.extname(p)] || 'application/octet-stream'); r.end(b); }); }).listen(Number(process.env.PUERTO || 8899), '127.0.0.1');
+  fs.readFile(p, (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', {'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'}[path.extname(p)] || 'application/octet-stream'); r.end(b); }); });
+if (require.main === module) srv.listen(Number(process.env.PUERTO || 8899), '127.0.0.1');   // como librería (comparar.cjs) no arranca su servidor
 const D = JSON.parse(fs.readFileSync(__dirname + '/pantallas-datos.json', 'utf8'));
 const MOVIL = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' };
 const ESCRITORIO = (w) => ({ viewport: { width: w, height: 1000 }, deviceScaleFactor: 1 });
@@ -101,6 +102,8 @@ if (require.main === module) (async () => {
     pg.on('console', m => { if (m.type() === 'error' && /^\[gancho /.test(m.text())) errs.push(m.text()); });   // un gancho que falla no rompe la pantalla, pero es un error
     await pg.goto(URL_APP); await pg.waitForTimeout(1000);
     await preparar(pg, rol, D);
+    // sin animaciones: así cada captura sale siempre igual y se puede comparar con la de antes (comparar.cjs)
+    await pg.addStyleTag({ content: '*,*::before,*::after{animation-duration:0s !important;animation-delay:0s !important;transition-duration:0s !important;transition-delay:0s !important}' });
     for (const [nombre, ir] of PANT[rol]) {
       await quitar(pg);
       try { await ir(pg); } catch(e) { res.push({ rol, disp, tema, nombre, error: e.message.slice(0, 160) }); continue; }
