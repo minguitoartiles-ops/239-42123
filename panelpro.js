@@ -1149,22 +1149,21 @@ function vaciarPasos(){
   if (r && r.pasos != null) { if (!a) { a = document.createElement('span'); a.className = 'sg-antes'; box.appendChild(a); } a.textContent = 'antes ' + fmtPasos(r.pasos); }
   else if (a) a.remove();
 }
-guardarSeguimiento = (function(orig){
-  return function(){
-    const box = document.getElementById('sgPasos');
-    const pasos = box && !box.classList.contains('sin-tocar') ? +box.querySelector('input').value : null;
-    const k = clienteActual;
-    const antes = k ? (SEGUIMIENTOS[k] || []).length : 0;
-    orig();
-    const lista = k ? (SEGUIMIENTOS[k] || []) : [];
-    if (lista.length > antes && lista[0]) {
-      lista[0].pasos = pasos;
-      guardarTodo();
-      vaciarPasos();
-      pintarHistorialCliente();
-    }
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const c = fsdLlamada(), lista = c.ppK ? (SEGUIMIENTOS[c.ppK] || []) : [];
+  if (lista.length > c.ppAntes && lista[0]) {
+    lista[0].pasos = c.ppPasos;
+    guardarTodo();
+    vaciarPasos();
+    pintarHistorialCliente();
+  }
+});
+fsdAntes('guardarSeguimiento', function(){
+  const box = document.getElementById('sgPasos'), c = fsdLlamada();
+  c.ppPasos = box && !box.classList.contains('sin-tocar') ? +box.querySelector('input').value : null;
+  c.ppK = clienteActual;
+  c.ppAntes = c.ppK ? (SEGUIMIENTOS[c.ppK] || []).length : 0;
+});
 fsdTras('goTo', function(r, n){ if (n === 'seguimiento' && document.getElementById('sgPasos').classList.contains('sin-tocar')) vaciarPasos(); });
 /* la puntuación global incluye la actividad */
 puntuacionCliente = (function(orig){

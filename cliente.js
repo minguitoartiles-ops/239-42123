@@ -909,7 +909,7 @@ function apRevisar(){
   }
 }
 enterApp = (function(orig){ return function(){ const r = orig.apply(this, arguments); setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 400); return r; }; })(enterApp);
-guardarSeguimiento = (function(orig){ return function(){ const r = orig.apply(this, arguments); setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 1600); return r; }; })(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){ setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 1600); });
 setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 1500);
 
 /* ---------- #150 Instalar en este ordenador ----------

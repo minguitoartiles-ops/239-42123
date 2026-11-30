@@ -602,12 +602,9 @@ function mjPintarSugerencias(){
 }
 document.addEventListener('input', function(e){ if (e.target.matches && e.target.matches('#view-seguimiento input[type=range]')) e.target.dataset.tocado = '1'; }, true);
 fsdTras('goTo', function(r, n){ if (n === 'seguimiento') mjPintarSugerencias(); });
-guardarSeguimiento = (function(orig){
-  return function(){
-    orig();
-    Array.prototype.forEach.call(document.querySelectorAll('#view-seguimiento input[type=range]'), function(i){ delete i.dataset.tocado; });
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  Array.prototype.forEach.call(document.querySelectorAll('#view-seguimiento input[type=range]'), function(i){ delete i.dataset.tocado; });
+});
 
 /* =========================================================
    D6 · Aviso en «Hoy» si faltan las alergias

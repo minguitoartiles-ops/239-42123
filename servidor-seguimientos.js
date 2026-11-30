@@ -308,28 +308,31 @@ if (svActivo()) {
   })(sgFotoSrc);
 
   /* el cliente envía o corrige su seguimiento */
-  guardarSeguimiento = (function(orig){
-    return function(){
-      if (!svSgSesion() || !svSgCliente()) return orig.apply(this, arguments);
-      const k = clienteActual, l0 = (SEGUIMIENTOS[k] || [])[0];
-      const editando = typeof sgEditando !== 'undefined' && sgEditando, previo = k ? sgDeEstaSemana(k) : null;
-      // cuántas fotos llevará (las nuevas se guardan en el móvil un instante después)
-      const nFotos = Object.keys(Object.assign({}, (typeof sgFotosPrevias !== 'undefined' && sgFotosPrevias) || {}, (typeof sgFotosNuevas !== 'undefined' && sgFotosNuevas) || {})).length;
-      const r = orig.apply(this, arguments);
-      const n0 = k && (SEGUIMIENTOS[k] || [])[0];
-      if (!n0 || n0 === l0) return r;                                       // no se ha guardado nada
-      if (editando && previo && previo.sid && n0.fecha === previo.fecha) {
-        n0.sid = previo.sid; n0.svDia = previo.svDia;
-        n0.svSube = previo.svSube === 'enviar' ? 'enviar' : 'corregir';
-      } else {
-        n0.sid = svChId(); n0.svSube = 'enviar'; n0.svDia = mjISO(new Date());
-      }
-      if (nFotos) { n0.svFotosN = nFotos; n0.svFotosT = Date.now(); }
-      try { guardarTodo(); } catch(e){}
-      svSgProgramar(300);
-      return r;
-    };
-  })(guardarSeguimiento);
+  fsdTras('guardarSeguimiento', function(){
+    const c = fsdLlamada();
+    if (!c.svSg) return;
+    const k = c.svK, n0 = k && (SEGUIMIENTOS[k] || [])[0], previo = c.svPrevio;
+    if (!n0 || n0 === c.svL0) return;                                       // no se ha guardado nada
+    if (c.svEditando && previo && previo.sid && n0.fecha === previo.fecha) {
+      n0.sid = previo.sid; n0.svDia = previo.svDia;
+      n0.svSube = previo.svSube === 'enviar' ? 'enviar' : 'corregir';
+    } else {
+      n0.sid = svChId(); n0.svSube = 'enviar'; n0.svDia = mjISO(new Date());
+    }
+    if (c.svNFotos) { n0.svFotosN = c.svNFotos; n0.svFotosT = Date.now(); }
+    try { guardarTodo(); } catch(e){}
+    svSgProgramar(300);
+  });
+  fsdAntes('guardarSeguimiento', function(){
+    const c = fsdLlamada();
+    c.svSg = svSgSesion() && svSgCliente();
+    if (!c.svSg) return;
+    const k = clienteActual;
+    c.svK = k; c.svL0 = (SEGUIMIENTOS[k] || [])[0];
+    c.svEditando = typeof sgEditando !== 'undefined' && sgEditando; c.svPrevio = k ? sgDeEstaSemana(k) : null;
+    // cuántas fotos llevará (las nuevas se guardan en el móvil un instante después)
+    c.svNFotos = Object.keys(Object.assign({}, (typeof sgFotosPrevias !== 'undefined' && sgFotosPrevias) || {}, (typeof sgFotosNuevas !== 'undefined' && sgFotosNuevas) || {})).length;
+  });
 
   /* todo lo demás (revisar, deshacer, visto, historial) se sube al guardar */
   guardarTodo = (function(orig){

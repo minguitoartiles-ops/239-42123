@@ -246,15 +246,11 @@ mjCambioDeSemana = (function(orig){
   };
 })(mjCambioDeSemana);
 /* seguimiento: guarda los minutos de cardio de la semana y los enseña en la tarjeta */
-guardarSeguimiento = (function(orig){
-  return function(){
-    const k = clienteActual, l0 = k && (SEGUIMIENTOS[k] || [])[0];
-    const r = orig.apply(this, arguments);
-    const n = k && (SEGUIMIENTOS[k] || [])[0];
-    if (n && n !== l0) { const m = cdMinSemana(k); if (m) n.cardio = m; else if (n.cardio == null) delete n.cardio; try { guardarTodo(); } catch(e){} }
-    return r;
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const c = fsdLlamada(), k = c.cdK, n = k && (SEGUIMIENTOS[k] || [])[0];
+  if (n && n !== c.cdL0) { const m = cdMinSemana(k); if (m) n.cardio = m; else if (n.cardio == null) delete n.cardio; try { guardarTodo(); } catch(e){} }
+});
+fsdAntes('guardarSeguimiento', function(){ const c = fsdLlamada(); c.cdK = clienteActual; c.cdL0 = c.cdK && (SEGUIMIENTOS[c.cdK] || [])[0]; });
 tarjetaSeguimiento = (function(orig){
   return function(r){
     let h = orig.apply(this, arguments);
