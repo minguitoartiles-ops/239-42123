@@ -4,6 +4,7 @@
 //   · recorridos de navegación como cliente y como profesional (pantalla, historial de «Volver», pestaña marcada);
 //   · «atrás» con 28 ventanas abiertas una a una (qué se cierra y con qué función);
 //   · la ficha de dos clientes (texto y estado), como entrenador y dietista, en móvil y ordenador;
+//   · guardar el seguimiento: lo que se ve y lo que se guarda (también en modo servidor y con foto);
 //   · las 62 capturas de pantallas.cjs, píxel a píxel.
 // Un PR de saneamiento no debe cambiar nada; si algo cambia, lo dice (y la persona decide si es lo esperado).
 // Uso: node comparar.cjs <carpeta de la app de antes> <carpeta de la app nueva>
@@ -40,6 +41,64 @@ const NAVEGAR = {
 };
 const VENTANAS = ['consentImagen', 'alergiasSheet', 'mjBloqueo', 'mjEditCli', 'mjCopiar', 'mjPago', 'mjTarifa', 'mjEnlace', 'mjBaja', 'nuPlanRapido', 'enAsistente', 'enPlantillas', 'enPlantNombre', 'enTecHoja', 'rcVer', 'rcHoja', 'muHoja', 'prPw', 'prPago', 'nuPlantNombre', 'nuPlantillas', 'prPagos', 'prEmisor', 'prFactura', 'cmVisor', 'nhCompra', 'svPgAnular', 'svFcMias'];
 
+// «Guardar el seguimiento»: lo que se ve y LO QUE SE GUARDA (registro, datos guardados, avisos, logros, mensajes), en
+// cinco casos: sin motivación, envío, repetido la misma semana, corrección, y en modo servidor con foto.
+const SEGUIMIENTO = async (pg) => {
+  const out = [];
+  const foto = async (et) => {
+    await pg.waitForTimeout(1900);
+    out.push(et + ' → ' + await pg.evaluate(() => {
+      const norm = (o) => JSON.stringify(o, function(k, v){ if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) return 'FECHA'; if (typeof v === 'number' && v > 1e12) return 'TS'; if (typeof v === 'string' && /^\d{13}$/.test(v)) return 'TS'; if (k === 'sid') return 'SID'; if (k === 'txt') return 'TXT'; if (k === 'id' && /^sf/.test(v)) return 'FOTO'; if (k === 'svFotosT') return 'TS'; if (/^\d{2}\/\d{2}\/\d{4}$/.test(v)) return 'DIA'; return v; });
+      const k = clienteActual, l = SEGUIMIENTOS[k] || [];
+      let guardado = ''; try { const t = norm(JSON.parse(localStorage.getItem(DB_KEY) || 'null')); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; guardado = 'guardado=' + t.length + '/' + h; } catch(e){ guardado = 'guardado=?'; }
+      const logros = ((clientesData[k] || {}).logros || { lista: [] }).lista.map(x => x.id).join(',');
+      return ['n=' + l.length, norm(l), 'toasts=' + JSON.stringify(window.__toasts), 'notis=' + (typeof notisCoach !== 'undefined' ? notisCoach.length : '-'), 'editando=' + (typeof sgEditando !== 'undefined' ? sgEditando : '-'), 'paso=' + (typeof exPaso !== 'undefined' ? exPaso : '-'), 'vista=' + vistaActual, 'logros=' + logros, guardado,
+        'avisos=' + Object.keys(localStorage).filter(x => /aviso/i.test(x)).map(x => x + ':' + (localStorage.getItem(x) || '').length).join(',')].join(' || ');
+    }));
+    await pg.evaluate(() => { window.__toasts = []; });
+  };
+  await pg.evaluate(() => {
+    window.__toasts = []; const t = toast; toast = function(m){ window.__toasts.push(String(m).slice(0, 60)); return t.apply(this, arguments); };
+    window.fsdSesionCliente = true; goTo('seguimiento');
+  });
+  await pg.waitForTimeout(400);
+  const rellenar = (motiv) => pg.evaluate((motiv) => {
+    const sec = document.getElementById('view-seguimiento');
+    const filas = sec.querySelectorAll('.esc-row');
+    const b0 = filas[0] && filas[0].querySelectorAll('.esc-btn')[2]; if (b0) b0.click();
+    if (motiv) { const b1 = filas[1] && filas[1].querySelectorAll('.esc-btn')[3]; if (b1) b1.click(); }
+    Array.prototype.forEach.call(sec.querySelectorAll('input[type=range]'), function(r, i){ r.value = String(5 + i); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
+    const nums = sec.querySelectorAll('.row2col input'); if (nums[0]) { nums[0].value = '77,5'; nums[0].dispatchEvent(new Event('input', { bubbles: true })); }
+    const tx = sec.querySelectorAll('.sg-text'); if (tx[0]) tx[0].value = 'Buena semana'; if (tx[2]) tx[2].value = 'Poco sueño';
+  }, motiv);
+  await rellenar(false); await pg.evaluate(() => guardarSeguimiento()); await foto('1 sin motivación');
+  await rellenar(true); await pg.evaluate(() => guardarSeguimiento()); await foto('2 enviado');
+  await pg.evaluate(() => goTo('seguimiento')); await pg.waitForTimeout(300);
+  await rellenar(true); await pg.evaluate(() => guardarSeguimiento()); await foto('3 repetido');
+  await pg.evaluate(() => { if (typeof sgEditar === 'function') sgEditar(); else sgEditando = true; }); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { const n = document.querySelectorAll('#view-seguimiento .row2col input'); if (n[0]) n[0].value = '76'; });
+  await pg.evaluate(() => guardarSeguimiento()); await foto('4 corregido');
+  // modo servidor (simulado) y fotos
+  await pg.evaluate(async () => {   // carga otra vez servidor-seguimientos.js como si la app estuviera en modo servidor
+    window.svActivo = function(){ return true; };
+    const t = await (await fetch('servidor-seguimientos.js')).text();
+    const sc = document.createElement('script'); sc.textContent = '{' + t + '\nlet __n = 0; svSgSesion = function(){ return true; }; svSgCliente = function(){ return true; }; svChId = function(){ return "id" + (++__n); }; svSgProgramar = function(){ window.__subidas = (window.__subidas || 0) + 1; };\n}'; document.head.appendChild(sc);
+  });
+  await pg.evaluate(() => {
+    let n = 0; window.svSgSesion = function(){ return true; }; window.svSgCliente = function(){ return true; };
+    window.__subidas = 0;
+    SEGUIMIENTOS[clienteActual] = []; sgEditando = false; goTo('seguimiento');
+  });
+  await pg.waitForTimeout(300);
+  await rellenar(true);
+  await pg.evaluate(() => { sgFotosNuevas = { frente: new Blob(['x'], { type: 'image/jpeg' }) }; sgFotosPrevias = null; guardarSeguimiento(); });
+  await foto('5 servidor nuevo con foto');
+  out.push('5b → subidas=' + await pg.evaluate(() => window.__subidas + ' fotos=' + JSON.stringify(((SEGUIMIENTOS[clienteActual] || [])[0] || {}).fotos ? SEGUIMIENTOS[clienteActual][0].fotos.map(f => f.pos) : null)));
+  await rellenar(true); await pg.evaluate(() => { sgEditando = true; const n = document.querySelectorAll('#view-seguimiento .row2col input'); if (n[0]) n[0].value = '75'; guardarSeguimiento(); });
+  await foto('6 servidor corregido');
+  out.push('6b → subidas=' + await pg.evaluate(() => window.__subidas));
+  return out;
+};
 async function recorridos(b, url) {
   const out = [];
   for (const rol of ['cliente', 'pro']) {
@@ -88,6 +147,13 @@ async function recorridos(b, url) {
       }));
     }
     out.push(`errores ficha ${nom} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
+  // guardar el seguimiento (como cliente)
+  {
+    const { ctx, pg, errs } = await abrir(b, url, MOVIL, 'cliente');
+    (await SEGUIMIENTO(pg)).forEach(x => out.push('seguimiento ' + x));
+    out.push(`errores seguimiento → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
   return out;
