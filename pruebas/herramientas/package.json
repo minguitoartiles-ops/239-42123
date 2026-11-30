@@ -3,7 +3,7 @@
   "private": true,
   "description": "Herramientas de calidad que solo se usan en GitHub (no van dentro de la app): revisor de código y pruebas de pantallas.",
   "scripts": {
-    "revisar": "eslint -c eslint.config.mjs --max-warnings=-1 ../../*.js",
+    "revisar": "cd ../.. && pruebas/herramientas/node_modules/.bin/eslint -c pruebas/herramientas/eslint.config.mjs *.js",
     "pantallas": "node pantallas.cjs ../.."
   },
   "devDependencies": {

@@ -49,8 +49,7 @@ jobs:
         run: npm audit signatures
 
       - name: ESLint
-        working-directory: pruebas/herramientas
-        run: npx --no-install eslint -c eslint.config.mjs ../../*.js
+        run: pruebas/herramientas/node_modules/.bin/eslint -c pruebas/herramientas/eslint.config.mjs *.js
 
       - name: Medidas del código
         run: node pruebas/herramientas/medir_codigo.mjs .
