@@ -5,7 +5,7 @@
    coachActivo, guardarTodo, cerrarSesionCliente, coachLogout…).
    ========================================================= */
 
-const APP_VERSION = '0.96.1';
+const APP_VERSION = '0.96.2';
 /* 8/11 · la versión de la portada sale de aquí (antes estaba escrita a mano y se quedó en la 0.84) */
 (function(){
   const poner = function(){ const e = document.getElementById('appVersion'); if (e) e.textContent = 'Versión ' + APP_VERSION; };
@@ -672,11 +672,7 @@ function cerrarLegal(){ document.getElementById('legalOverlay').classList.remove
 tabs.push('ajustes');
 topScreens.push('view-coach-ajustes');
 (function(){
-  const origGoTo = goTo;
-  goTo = function(name, sinHist){
-    if (name === 'ajustes') renderAjustes('cliente');
-    origGoTo(name, sinHist);
-  };
+  fsdAntes('goTo', function(name){ if (name === 'ajustes') renderAjustes('cliente'); });
   const origEnter = enterApp;
   enterApp = function(){
     origEnter();
