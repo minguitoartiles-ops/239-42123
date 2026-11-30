@@ -352,18 +352,14 @@ if (svActivo()) {
   })(guardarTodo);
 
   /* al terminar de editar («Guardar cambios y notificar») se sube y se aplica lo que llegó mientras */
-  editarPlan = (function(orig){
-    return function(){
-      const r = orig.apply(this, arguments);
-      if (!coachEditing && svPlSesion()) {
-        try { guardarTodo(); } catch(e){}
-        clearTimeout(svPlTemp);
-        if (clienteActual) svPlCola[clienteActual] = 1;
-        svPlSubir().then(svPlAplicarDiferidos);
-      }
-      return r;
-    };
-  })(editarPlan);
+  fsdTras('editarPlan', function(){
+    if (!coachEditing && svPlSesion()) {
+      try { guardarTodo(); } catch(e){}
+      clearTimeout(svPlTemp);
+      if (clienteActual) svPlCola[clienteActual] = 1;
+      svPlSubir().then(svPlAplicarDiferidos);
+    }
+  });
 
   window.addEventListener('fsd:lista-servidor', function(){ svPlTraer(null).then(svPlSubir); svPlEscuchar(); });
   window.addEventListener('fsd:cliente-dentro', function(){

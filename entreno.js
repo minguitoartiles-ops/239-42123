@@ -81,14 +81,11 @@ function enPrepararEdicion(){
     }
   });
 }
-editarPlan = (function(orig){
-  return function(){
-    const salia = coachEditing;
-    orig();
-    enPrepararEdicion();
-    if (salia && !coachEditing) { enMarcarActualizado(); guardarTodo(); }
-  };
-})(editarPlan);
+fsdTras('editarPlan', function(){
+  enPrepararEdicion();
+  if (fsdLlamada().enSalia && !coachEditing) { enMarcarActualizado(); guardarTodo(); }
+});
+fsdAntes('editarPlan', function(){ fsdLlamada().enSalia = coachEditing; });
 document.addEventListener('blur', function(e){
   const t = e.target;
   if (t.classList && t.classList.contains('sesion-title')) {
@@ -1243,7 +1240,7 @@ function enUndoPintar(){
     if (coachEditing && e.target.closest && e.target.closest('#sesionesCont, #comidasCont, #calcCard')) enUndoRegistrar();
   }, true);
 })();
-editarPlan = (function(orig){ return function(){ orig(); enUndoReiniciar(); }; })(editarPlan);
+fsdTras('editarPlan', function(){ enUndoReiniciar(); });
 cargarPlan = (function(orig){ return function(k){ orig(k); enUndoReiniciar(); }; })(cargarPlan);
 fsdTras('goTo', function(){ const v = enUndoVista(); if (coachEditing && v && !enUndoUlt[v]) enUndoUlt[v] = enUndoFoto(v); enUndoPintar(); });
 document.addEventListener('keydown', function(e){
@@ -1261,7 +1258,7 @@ function enTextoGuardar(){
   const b = document.getElementById('editarBtn'); if (!b) return;
   if (coachEditing) b.textContent = window.innerWidth <= 360 ? 'Guardar' : (window.innerWidth <= 560 || (window.innerWidth <= 1180 && typeof escActivo === 'function' && escActivo())) ? 'Guardar y notificar' : 'Guardar cambios y notificar';
 }
-editarPlan = (function(orig){ return function(){ orig(); enTextoGuardar(); }; })(editarPlan);
+fsdTras('editarPlan', function(){ enTextoGuardar(); });
 window.addEventListener('resize', enTextoGuardar);
 
 /* =========================================================
@@ -1594,4 +1591,4 @@ mjCambioDeSemana = (function(orig){
 /* 27/10 · lista «Planes» al día en cuanto se guarda un plan (en multitarea la lista sigue a la vista) */
 function enRefrescarPlanes(){ setTimeout(function(){ try { const c = document.getElementById('planesPro'); if (c && c.offsetParent) enPintarPlanes(); } catch(e){} }, 0); }
 fsdTras('guardarPlan', enRefrescarPlanes);
-fsdTras('editarPlan', enRefrescarPlanes);
+fsdTras('editarPlan', enRefrescarPlanes, 'fuera');

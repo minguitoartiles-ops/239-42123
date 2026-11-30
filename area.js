@@ -7,15 +7,12 @@
 function arRol(){ return coachActivo ? coachActivo.rol : ''; }
 function arAjena(vista){ const r = arRol(); return (r === 'entrenador' && vista === 'plan') || (r === 'dietista' && vista === 'entreno'); }
 /* nadie empieza a editar el plan del otro */
-editarPlan = (function(orig){
-  return function(){
-    if (!coachEditing && isCoachView() && arAjena(vistaActual)) {
-      toast(arRol() === 'entrenador' ? 'El plan nutricional lo edita Fátima' : 'El entrenamiento lo edita Domingo');
-      return;
-    }
-    return orig.apply(this, arguments);
-  };
-})(editarPlan);
+fsdAntes('editarPlan', function(){
+  if (!coachEditing && isCoachView() && arAjena(vistaActual)) {
+    toast(arRol() === 'entrenador' ? 'El plan nutricional lo edita Fátima' : 'El entrenamiento lo edita Domingo');
+    return false;
+  }
+});
 /* abrir la vista del otro profesional desde cualquier sitio lleva a su resumen en la ficha */
 abrirVistaCliente = (function(orig){
   return function(vista){

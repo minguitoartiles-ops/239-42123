@@ -177,7 +177,8 @@ document.addEventListener('change', function(e){
   clearTimeout(ruT); ruT = setTimeout(ruPintarCompacta, 60);
 }, true);
 /* cualquier repintado del plan o cambio de pantalla vuelve a aplicar la vista */
-['editarPlan', 'goTo', 'enTodoSync', 'enPrepararEdicion', 'cargarPlan', 'enDeshacer', 'pickExercise', 'escLayout'].forEach(function(n){
+fsdTras('editarPlan', function(){ setTimeout(ruPintarCompacta, 0); });
+['goTo', 'enTodoSync', 'enPrepararEdicion', 'cargarPlan', 'enDeshacer', 'pickExercise', 'escLayout'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const o = window[n];
   window[n] = function(){ const r = o.apply(this, arguments); setTimeout(ruPintarCompacta, 0); return r; };
@@ -194,15 +195,12 @@ if (typeof addEjercicio === 'function') addEjercicio = (function(orig){
   };
 })(addEjercicio);
 /* al guardar, fuera los ejercicios que se quedaron sin elegir */
-editarPlan = (function(orig){
-  return function(){
-    if (coachEditing && isCoachView() && vistaActual === 'entreno') {
-      const vac = Array.prototype.filter.call(document.querySelectorAll('#sesionesCont .ex-item'), function(it){ return !enNombreEj(it); });
-      if (vac.length) { vac.forEach(function(it){ it.remove(); }); toast(vac.length === 1 ? 'Se ha quitado un ejercicio sin elegir' : 'Se han quitado ' + vac.length + ' ejercicios sin elegir'); }
-    }
-    return orig.apply(this, arguments);
-  };
-})(editarPlan);
+fsdAntes('editarPlan', function(){
+  if (coachEditing && isCoachView() && vistaActual === 'entreno') {
+    const vac = Array.prototype.filter.call(document.querySelectorAll('#sesionesCont .ex-item'), function(it){ return !enNombreEj(it); });
+    if (vac.length) { vac.forEach(function(it){ it.remove(); }); toast(vac.length === 1 ? 'Se ha quitado un ejercicio sin elegir' : 'Se han quitado ' + vac.length + ' ejercicios sin elegir'); }
+  }
+});
 /* nada de esto se guarda ni cuenta como cambio */
 function ruLimpiarHtml(h){
   const t = document.createElement('template'); t.innerHTML = String(h || '');

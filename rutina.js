@@ -24,18 +24,15 @@ function rutDatos(k){
            txt: dias < 14 ? dias + (dias === 1 ? ' día' : ' días') : sem + ' semanas', corto: dias < 14 ? dias + ' d' : sem + ' sem' };
 }
 /* al guardar el entrenamiento: si cambian los ejercicios, la rutina empieza de nuevo */
-editarPlan = (function(orig){
-  return function(){
-    const salia = coachEditing, vista = vistaActual, k = clienteActual;
-    const r = orig.apply(this, arguments);
-    if (salia && !coachEditing && vista === 'entreno' && k && clientesData[k] && PLANES[k]) {
-      const d = clientesData[k], h = rutHuella(PLANES[k].ent);
-      if (!d.rutina) d.rutina = { desde: d.fechaAlta || new Date().toISOString(), huella: h };
-      else if (d.rutina.huella !== h) { d.rutina = { desde: new Date().toISOString(), huella: h, por: coachActivo ? coachActivo.u : '' }; guardarTodo(); }
-    }
-    return r;
-  };
-})(editarPlan);
+fsdTras('editarPlan', function(){
+  const c = fsdLlamada(), k = c.ruK;
+  if (c.ruSalia && !coachEditing && c.ruVista === 'entreno' && k && clientesData[k] && PLANES[k]) {
+    const d = clientesData[k], h = rutHuella(PLANES[k].ent);
+    if (!d.rutina) d.rutina = { desde: d.fechaAlta || new Date().toISOString(), huella: h };
+    else if (d.rutina.huella !== h) { d.rutina = { desde: new Date().toISOString(), huella: h, por: coachActivo ? coachActivo.u : '' }; guardarTodo(); }
+  }
+});
+fsdAntes('editarPlan', function(){ const c = fsdLlamada(); c.ruSalia = coachEditing; c.ruVista = vistaActual; c.ruK = clienteActual; });
 /* ficha */
 function rutPintarFicha(){
   const k = clienteActual, box = document.getElementById('fichaEntrenoRes'); if (!k || !box) return;

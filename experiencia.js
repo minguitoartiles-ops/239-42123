@@ -396,15 +396,12 @@ function exTextoCalc(){
   const o = nuLeerObjetivo();
   h.innerHTML = '<span>🧮 Objetivo y reparto' + (o.kcal ? ' · <b>' + fmtMil(o.kcal) + ' kcal</b> · ' + o.p + '/' + o.c + '/' + o.f + ' %' : '') + '</span><span class="calc-plegar-v">' + (cc.classList.contains('plegada') ? 'Cambiar ▾' : 'Plegar ▴') + '</span>';
 }
-editarPlan = (function(orig){
-  return function(){
-    orig();
-    const cc = document.getElementById('calcCard');
-    // en el móvil, si ya tiene objetivo, la calculadora empieza plegada
-    if (cc && coachEditing && !(typeof escActivo === 'function' && escActivo())) cc.classList.toggle('plegada', !!(nuLeerObjetivo().kcal && clienteActual && clientesData[clienteActual] && clientesData[clienteActual].nutObj));
-    exTextoCalc(); exBarraNutri(); exBarraEntreno();
-  };
-})(editarPlan);
+fsdTras('editarPlan', function(){
+  const cc = document.getElementById('calcCard');
+  // en el móvil, si ya tiene objetivo, la calculadora empieza plegada
+  if (cc && coachEditing && !(typeof escActivo === 'function' && escActivo())) cc.classList.toggle('plegada', !!(nuLeerObjetivo().kcal && clienteActual && clientesData[clienteActual] && clientesData[clienteActual].nutObj));
+  exTextoCalc(); exBarraNutri(); exBarraEntreno();
+});
 
 /* =========================================================
    B10 · Pestaña Seguimientos: una línea por cliente; el detalle se abre al tocar

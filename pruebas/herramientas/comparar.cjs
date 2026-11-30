@@ -5,6 +5,7 @@
 //   · «atrás» con 28 ventanas abiertas una a una (qué se cierra y con qué función);
 //   · la ficha de dos clientes (texto y estado), como entrenador y dietista, en móvil y ordenador;
 //   · guardar el seguimiento: lo que se ve y lo que se guarda (también en modo servidor y con foto);
+//   · editar el plan como entrenador y como dietista (guardar, sin cambios, plan del otro);
 //   · las 62 capturas de pantallas.cjs, píxel a píxel.
 // Un PR de saneamiento no debe cambiar nada; si algo cambia, lo dice (y la persona decide si es lo esperado).
 // Uso: node comparar.cjs <carpeta de la app de antes> <carpeta de la app nueva>
@@ -147,6 +148,31 @@ async function recorridos(b, url) {
       }));
     }
     out.push(`errores ficha ${nom} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
+  // editar el plan (entrenador y dietista): entrar, cambiar, guardar; sin cambios; plan ajeno
+  for (const papel of ['entrenador', 'dietista']) {
+    const { ctx, pg, errs } = await abrir(b, url, MOVIL, 'pro');
+    await pg.evaluate((papel) => { coachActivo.rol = papel; window.__toasts = []; const t = toast; toast = function(m){ window.__toasts.push(String(m).slice(0, 70)); return t.apply(this, arguments); }; }, papel);
+    const estado = () => pg.evaluate(() => {
+      const k = clienteActual, d = clientesData[k] || {};
+      const avisos = Object.keys(localStorage).filter(x => /aviso/i.test(x)).map(x => x + ':' + (localStorage.getItem(x) || '').replace(/"(ts|t|creado|fecha|id)":("[^"]*"|\d+)/g, '').length).join(',');
+      const r = ['edit=' + coachEditing, 'vista=' + vistaActual, 'toasts=' + JSON.stringify(window.__toasts), 'rutina=' + (d.rutina ? Object.keys(d.rutina).sort().join('+') : '-'), 'btn=' + (document.getElementById('editarBtn') || {}).textContent, 'coach-edit=' + document.getElementById('app').classList.contains('coach-edit'), 'pcAntes=' + (typeof pcAntes !== 'undefined' && pcAntes !== null), 'avisos=' + avisos, 'ejercicios=' + document.querySelectorAll('#sesionesCont .ex-item').length].join(' | ');
+      window.__toasts = []; return r;
+    });
+    const pasos = [
+      ['ficha cliA', () => goToCliente('cliA')], ['entreno', () => abrirVistaCliente('entreno')], ['editar', () => editarPlan()],
+      ['cambiar unas repeticiones', () => { const i = document.querySelector('#sesionesCont input:not([type=hidden])'); if (i) { i.value = String((+i.value || 0) + 2); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); } }],
+      ['guardar', () => { if (coachEditing) editarPlan(); }], ['editar otra vez', () => editarPlan()], ['guardar sin cambios', () => { if (coachEditing) editarPlan(); }],
+      ['nutrición', () => abrirVistaCliente('plan')], ['editar nutrición', () => editarPlan()], ['guardar nutrición', () => { if (coachEditing) editarPlan(); }],
+      ['editar el plan del otro', () => { if (coachEditing) editarPlan(); const v = coachActivo.rol === 'dietista' ? 'entreno' : 'plan'; vistaActual = v; editarPlan(); }],
+    ];
+    for (const [nom, fn] of pasos) {
+      await pg.evaluate('(' + fn.toString() + ')()').catch(e => out.push('EXC ' + e.message));
+      await pg.waitForTimeout(250);
+      out.push(`editar ${papel} ${nom} → ` + await estado());
+    }
+    out.push(`errores editar ${papel} → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
   // guardar el seguimiento (como cliente)
