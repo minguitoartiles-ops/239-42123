@@ -211,7 +211,7 @@ pintarTabsPro = (function(orig){
   };
 })(pintarTabsPro);
 /* en el ordenador «Más» no existe: si se pide, va a Ajustes */
-abrirTabPro = (function(orig){ return function(t){ if (t === 'mas' && escActivo()) t = 'ajustes'; orig(t); }; })(abrirTabPro);
+fsdAntes('abrirTabPro', function(t){ if (t === 'mas' && escActivo()) fsdLlamada().args[0] = 'ajustes'; });
 atrasPorNiveles = (function(orig){
   return function(){
     const vis = pantallaVisible();

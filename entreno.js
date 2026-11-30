@@ -887,19 +887,15 @@ function enPintarMas(){
     + '<div class="list-row" onclick="abrirTabPro(\'ajustes\')"><span>⚙️ Ajustes</span><span class="chev">›</span></div>'
     + '</div>';
 }
-abrirTabPro = (function(orig){
-  return function(t){
-    if (t === 'planes' || t === 'mas') {
-      tabProActual = t;
-      navDir = 'tab';
-      try { if (t === 'planes') { enPintarPlanes(); showScreen('view-coach-planes'); } else { enPintarMas(); showScreen('view-coach-mas'); } } finally { navDir = null; }
-      pintarTabsPro();
-      const bd = document.querySelector('#view-coach-' + t + ' .alta-body'); if (bd) bd.scrollTop = 0;
-      return;
-    }
-    orig(t);
-  };
-})(abrirTabPro);
+fsdAntes('abrirTabPro', function(t){
+  if (t !== 'planes' && t !== 'mas') return;
+  tabProActual = t;
+  navDir = 'tab';
+  try { if (t === 'planes') { enPintarPlanes(); showScreen('view-coach-planes'); } else { enPintarMas(); showScreen('view-coach-mas'); } } finally { navDir = null; }
+  pintarTabsPro();
+  const bd = document.querySelector('#view-coach-' + t + ' .alta-body'); if (bd) bd.scrollTop = 0;
+  return false;
+});
 pintarTabsPro = (function(orig){
   return function(){
     orig();

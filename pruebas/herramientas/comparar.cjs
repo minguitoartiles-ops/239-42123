@@ -33,12 +33,13 @@ async function abrir(b, url, opc, rol) {
 const ESTADO = () => {
   const act = Array.from(document.querySelectorAll('.tbi.active,.tb .active')).map(x => x.id || x.className).join(',');
   const atras = Array.from(document.querySelectorAll('.view.active .view-back')).map(x => x.style.visibility).join(',');
-  return [typeof pantallaVisible === 'function' ? pantallaVisible() : '', vistaActual, JSON.stringify(navHist), act, atras, document.getElementById('content').className].join(' | ');
+  return [typeof pantallaVisible === 'function' ? pantallaVisible() : '', typeof tabProActual !== 'undefined' ? tabProActual : '', typeof mtOrigen !== 'undefined' ? mtOrigen : '', vistaActual, JSON.stringify(navHist), act, atras, document.getElementById('content').className].join(' | ');
 };
 
 const NAVEGAR = {
   cliente: [['goTo', 'entreno'], ['goTo', 'plan'], ['goTo', 'perfil'], ['goTo', 'ajustes'], ['volver'], ['volver'], ['goTo', 'ajustes'], ['volver'], ['goTo', 'chat'], ['goTo', 'seguimiento'], ['volver'], ['goTo', 'hoy'], ['goTo', 'progreso'], ['goTo', 'ajustes', true], ['volver'], ['atras'], ['atras']],
-  pro: [['ficha', 'cliA'], ['goTo', 'entreno'], ['goTo', 'plan'], ['goTo', 'chat'], ['goTo', 'seguimiento'], ['volver'], ['atras'], ['tab', 'segs'], ['atras'], ['tab', 'planes'], ['tab', 'chats'], ['tab', 'pagos'], ['tab', 'tareas'], ['atras'], ['ficha', 'cliB'], ['atras'], ['atras']],
+  pro: [['ficha', 'cliA'], ['goTo', 'entreno'], ['goTo', 'plan'], ['goTo', 'chat'], ['goTo', 'seguimiento'], ['volver'], ['atras'], ['tab', 'segs'], ['atras'], ['tab', 'planes'], ['tab', 'chats'], ['tab', 'pagos'], ['tab', 'tareas'], ['atras'], ['ficha', 'cliB'], ['atras'], ['atras'],
+        ['tab', 'mas'], ['tab', 'recetas'], ['tab', 'ajustes'], ['atras'], ['ficha', 'cliA'], ['vista', 'entreno'], ['tab', 'chats'], ['tab', 'clientes']],
 };
 const VENTANAS = ['consentImagen', 'alergiasSheet', 'mjBloqueo', 'mjEditCli', 'mjCopiar', 'mjPago', 'mjTarifa', 'mjEnlace', 'mjBaja', 'nuPlanRapido', 'enAsistente', 'enPlantillas', 'enPlantNombre', 'enTecHoja', 'rcVer', 'rcHoja', 'muHoja', 'prPw', 'prPago', 'nuPlantNombre', 'nuPlantillas', 'prPagos', 'prEmisor', 'prFactura', 'cmVisor', 'nhCompra', 'svPgAnular', 'svFcMias'];
 
@@ -102,24 +103,27 @@ const SEGUIMIENTO = async (pg) => {
 };
 async function recorridos(b, url) {
   const out = [];
-  for (const rol of ['cliente', 'pro']) {
-    const { ctx, pg, errs } = await abrir(b, url, MOVIL, rol);
-    for (const p of NAVEGAR[rol]) {
+  for (const rol of ['cliente', 'pro', 'pro-ordenador']) {
+    const { ctx, pg, errs } = await abrir(b, url, rol === 'pro-ordenador' ? ESCRITORIO(1440) : MOVIL, rol === 'cliente' ? 'cliente' : 'pro');
+    for (const p of NAVEGAR[rol === 'cliente' ? 'cliente' : 'pro']) {
       const r = await pg.evaluate(({ p, ESTADO }) => {
         try {
           if (p[0] === 'goTo') goTo(p[1], p[2]); else if (p[0] === 'volver') volverAtras(); else if (p[0] === 'atras') atrasDentroApp();
-          else if (p[0] === 'ficha') goToCliente(p[1]); else if (p[0] === 'tab') abrirTabPro(p[1]);
+          else if (p[0] === 'ficha') goToCliente(p[1]); else if (p[0] === 'tab') abrirTabPro(p[1]); else if (p[0] === 'vista') abrirVistaCliente(p[1]);
         } catch (e) { return 'EXC ' + e.message; }
         return (new Function('return (' + ESTADO + ')()'))();
       }, { p, ESTADO: ESTADO.toString() });
       out.push(`navegar ${rol} ${p.join(':')} → ${r}`);
       await pg.waitForTimeout(120);
     }
-    // «atrás» con cada ventana abierta
-    for (const id of VENTANAS) {
+    // «atrás» con cada ventana abierta (en el móvil)
+    if (rol !== 'pro-ordenador') for (const id of VENTANAS) {
       out.push(`atrás ${rol} ${id} → ` + await pg.evaluate((id) => {
         window.__sp = [];
         ['cerrarAlergias', 'nhCerrarCompra', 'cmCerrarVisor', 'mjCerrarHoja'].forEach(function(n){ if (typeof window[n] === 'function' && !window[n].__sp) { const o = window[n]; window[n] = function(){ window.__sp.push(n + ':' + (arguments[0] || '')); return o.apply(this, arguments); }; window[n].__sp = true; } });
+        // sin otras ventanas abiertas (las que haya dejado el recorrido): así «atrás» siempre actúa sobre la de la prueba
+        document.querySelectorAll('.fsd-overlay.show, .picker-overlay.show').forEach(function(x){ x.classList.remove('show'); });
+        document.querySelectorAll('#cmVisor, #cmMenu, .cm-fw, #obBienvenida').forEach(function(x){ x.remove(); });
         let el = document.getElementById(id);
         if (id === 'cmVisor') { el = document.createElement('div'); el.id = 'cmVisor'; el.className = 'cm-visor'; el.style.cssText = 'position:fixed;inset:0;z-index:999'; document.body.appendChild(el); }
         else if (id === 'nhCompra') { el = document.createElement('div'); el.id = 'nhCompra'; el.className = 'cm-fw show'; el.style.cssText = 'position:fixed;inset:0;z-index:999'; document.body.appendChild(el); }

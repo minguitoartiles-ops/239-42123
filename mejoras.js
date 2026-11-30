@@ -1340,16 +1340,16 @@ function pintarBadgePagos(){
   }).length : 0;
   b.hidden = !n; b.textContent = n;
 }
-abrirTabPro = (function(orig){
-  return function(t){
-    if (t !== 'pagos') { orig(t); pintarBadgePagos(); const p = document.getElementById('ctab-pagos'); if (p) p.classList.remove('active'); return; }
-    tabProActual = 'pagos';
-    navDir = 'tab';
-    try { pintarPagosPro(); showScreen('view-coach-pagos'); } finally { navDir = null; }
-    pintarTabsPro();
-    const bd = document.querySelector('#view-coach-pagos .alta-body'); if (bd) bd.scrollTop = 0;
-  };
-})(abrirTabPro);
+fsdTras('abrirTabPro', function(){ pintarBadgePagos(); const p = document.getElementById('ctab-pagos'); if (p) p.classList.remove('active'); });
+fsdAntes('abrirTabPro', function(t){
+  if (t !== 'pagos') return;
+  tabProActual = 'pagos';
+  navDir = 'tab';
+  try { pintarPagosPro(); showScreen('view-coach-pagos'); } finally { navDir = null; }
+  pintarTabsPro();
+  const bd = document.querySelector('#view-coach-pagos .alta-body'); if (bd) bd.scrollTop = 0;
+  return false;
+});
 pintarTabsPro = (function(orig){
   return function(){
     orig();
