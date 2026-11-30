@@ -185,17 +185,16 @@
   function botonesCabecera(){
     Array.prototype.forEach.call(document.querySelectorAll('.pro-tareas'), function(b){ b.hidden = !activo(); });
   }
-  abrirTabPro = (function(orig){
-    return function(t){
-      if (t !== 'tareas') return orig.apply(this, arguments);
-      if (tabProActual !== 'tareas' && tabProActual !== 'ajustes') origen = tabProActual || 'clientes';
-      tabProActual = 'tareas'; navDir = 'tab';
-      try { pintar(); showScreen('view-coach-tareas'); } finally { navDir = null; }
-      pintarTabsPro();
-      const bd = document.querySelector('#view-coach-tareas .alta-body'); if (bd) bd.scrollTop = 0;
-      if (activo()) cargar();
-    };
-  })(abrirTabPro);
+  fsdAntes('abrirTabPro', function(t){
+    if (t !== 'tareas') return;
+    if (tabProActual !== 'tareas' && tabProActual !== 'ajustes') origen = tabProActual || 'clientes';
+    tabProActual = 'tareas'; navDir = 'tab';
+    try { pintar(); showScreen('view-coach-tareas'); } finally { navDir = null; }
+    pintarTabsPro();
+    const bd = document.querySelector('#view-coach-tareas .alta-body'); if (bd) bd.scrollTop = 0;
+    if (activo()) cargar();
+    return false;
+  });
   atrasPorNiveles = (function(orig){
     return function(){ if (coachActivo && pantallaVisible() === 'view-coach-tareas') { abrirTabPro(origen); return; } return orig.apply(this, arguments); };
   })(atrasPorNiveles);

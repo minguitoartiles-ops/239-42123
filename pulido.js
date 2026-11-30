@@ -261,7 +261,7 @@ function puChatCabecera(){
   if (c && window.MutationObserver) new MutationObserver(puChatEsc).observe(c, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', puChatEsc);
 })();
-abrirTabPro = (function(orig){ return function(){ const r = orig.apply(this, arguments); puChatEsc(); return r; }; })(abrirTabPro);
+fsdTras('abrirTabPro', function(){ puChatEsc(); });
 
 /* =========================================================
    #226 Hasta 3 opciones por fila (proteína, hidratos o grasa) en cada comida
@@ -308,12 +308,9 @@ pintarTabsPro = (function(orig){
     return r;
   };
 })(pintarTabsPro);
-abrirTabPro = (function(orig){
-  return function(){
-    if (pantallaVisible() === 'app' && isCoachView()) { try { backToCliente(); } catch(e){} }   // sale del cliente guardando, como «Volver»
-    return orig.apply(this, arguments);
-  };
-})(abrirTabPro);
+fsdAntes('abrirTabPro', function(){
+  if (pantallaVisible() === 'app' && isCoachView()) { try { backToCliente(); } catch(e){} }   // sale del cliente guardando, como «Volver»
+});
 (function(){
   const c = document.getElementById('content');
   if (c && window.MutationObserver) new MutationObserver(function(){ try { pintarTabsPro(); } catch(e){} }).observe(c, { attributes: true, attributeFilter: ['class'] });

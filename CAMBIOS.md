@@ -8,10 +8,10 @@ La versión sube cada 10 cambios o mejoras (norma desde la 0.47) y la tercera ci
 - 30/11/2026 · **Herramientas de calidad de las grandes empresas** en cada PR: revisor de código (ESLint), seguridad automática (CodeQL y Dependabot), diseño y rendimiento (Lighthouse) y pruebas de pantallas (62 capturas con Playwright), más unas medidas del código para vigilar el código espagueti. Viven en `pruebas/herramientas/` y `.github/`. Quitada una llamada a una función que no existe (`ruPlegableActualizar`, en cliente.js), que no hacía nada. **Norma nueva de Domingo:** revisión del código cada 10 PR (la primera, el 30/11/2026: `claude/revision-codigo-2026-11-30.md`).
 
 ## Versión 0.97 (actual)
-Cambios acumulados hacia la 0.98: **0 de 10**
+Cambios acumulados hacia la 0.98: **1 de 10**
 
 ### Hacia la 0.98
-(ninguno todavía)
+1. 30/11/2026 · **Saneamiento 9: las pestañas del panel sin capas.** `abrirTabPro` tenía 11 capas en 10 archivos: cada pestaña (Chats, Pagos, Entrenamientos, Más, Recetas, Mis tareas) se abría con una capa que «se quedaba» con su pestaña, más el cambio de «Más» por Ajustes (móvil y ordenador), «las recetas son de Fátima», salir del cliente guardando, el origen de la multitarea y la barra de abajo. Todas pasan a ganchos, que ya hacen lo mismo que esas capas: una pestaña que se abre «corta» como lo hacía su capa, y ganchos.js permite que un «antes» cambie el valor para lo de dentro («Más» → «Ajustes»). El comparador recorre todas las pestañas en móvil y ordenador (174 comprobaciones): 0 diferencias. → 0.97.0-1 (caché)
 
 ## Versión 0.96 → 0.97.0
 

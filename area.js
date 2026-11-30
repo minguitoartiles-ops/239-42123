@@ -59,9 +59,7 @@ function arRecetas(){
   if (typeof window[n] !== 'function') return;
   const o = window[n]; window[n] = function(){ const x = o.apply(this, arguments); try { arRecetas(); arLimpiarFicha(); } catch(e){} return x; };
 });
-if (typeof abrirTabPro === 'function') abrirTabPro = (function(orig){
-  return function(t){ if (t === 'recetas' && arRol() === 'entrenador') { toast('Las recetas son de Fátima'); return; } return orig.apply(this, arguments); };
-})(abrirTabPro);
+fsdAntes('abrirTabPro', function(t){ if (t === 'recetas' && arRol() === 'entrenador') { toast('Las recetas son de Fátima'); return false; } });
 
 /* =========================================================
    #134 Fátima · «Planes de nutrición»: buscador, foto de cada cliente y lista;
