@@ -286,7 +286,6 @@ function rcAbrir(id, comida){
 function rcRefrescar(){ rcPintarHoy(); rcPintarRecetario(); if (pantallaVisible() === 'view-coach-recetas') rcPintarLista(); }
 renderHoy = (function(orig){ return function(){ const r = orig.apply(this, arguments); rcPintarHoy(); return r; }; })(renderHoy);
 fsdTras('goTo', function(r, n){ if (n === 'hoy') rcPintarHoy(); if (n === 'plan') rcPintarRecetario(); });
-atrasDentroApp = (function(orig){ return function(){ if (capaVisible('rcVer')) { mjCerrarHoja('rcVer'); return true; } if (capaVisible('rcHoja')) { mjCerrarHoja('rcHoja'); return true; } return orig(); }; })(atrasDentroApp);
 // abrir la receta desde el aviso
 if (typeof abrirAviso === 'function') abrirAviso = (function(orig){
   return function(dest, id){

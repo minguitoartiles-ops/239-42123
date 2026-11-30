@@ -1158,7 +1158,7 @@ function mjRevisarCliente(){
 enterApp = (function(orig){ return function(){ orig(); mjRevisarCliente(); }; })(enterApp);
 fsdAntes('goTo', function(){ if (window.fsdSesionCliente && !isCoachView() && mjBloqueoCliente()) return false; });   // acceso pausado: no se cambia de pantalla
 fsdTras('goTo', function(r, n){ if (n === 'hoy') mjBannerPago(); });
-atrasDentroApp = (function(orig){ return function(){ if (capaVisible('mjBloqueo')) return true; return orig(); }; })(atrasDentroApp);
+
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') mjRevisarCliente(); });
 entrarAlPanel = (function(orig){ return function(){ orig(); revisarPagos(); actualizarPanel(); }; })(entrarAlPanel);
 
@@ -1209,13 +1209,7 @@ function mjGuardarEnlace(){
 }
 
 /* ---------- capas nuevas: el atrás del móvil las cierra ---------- */
-atrasDentroApp = (function(orig){
-  return function(){
-    const capas = ['mjEditCli', 'mjCopiar', 'mjPago', 'mjTarifa', 'mjEnlace'];
-    for (let i = 0; i < capas.length; i++) if (capaVisible(capas[i])) { mjCerrarHoja(capas[i]); return true; }
-    return orig();
-  };
-})(atrasDentroApp);
+
 
 /* =========================================================
    Arranque: la sesión del cliente se restauró antes de cargar este archivo
@@ -1451,7 +1445,6 @@ pintarListaClientes = (function(orig){
     });
   };
 })(pintarListaClientes);
-atrasDentroApp = (function(orig){ return function(){ if (capaVisible('mjBaja')) { mjCerrarHoja('mjBaja'); return true; } return orig(); }; })(atrasDentroApp);
 pintarBadgePagos();
 actualizarPanel = (function(orig){
   return function(){ orig(); setTxt('statClientes', Object.keys(clientesData).filter(function(k){ return !mjEsBaja(clientesData[k]); }).length); };

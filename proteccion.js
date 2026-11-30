@@ -157,4 +157,3 @@ function prGuardarDatosPago(){
   mjCerrarHoja('prPago'); try { renderAjustes('coach'); } catch(e){}
   toast('Datos de pago guardados');
 }
-if (typeof atrasDentroApp === 'function') atrasDentroApp = (function(orig){ return function(){ if (capaVisible('prPw')) { mjCerrarHoja('prPw'); return true; } if (capaVisible('prPago')) { mjCerrarHoja('prPago'); return true; } return orig(); }; })(atrasDentroApp);

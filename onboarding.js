@@ -88,10 +88,5 @@ function obGuia(){
   }
 }
 fsdTras('goTo', function(r, n){ if (n === 'seguimiento') setTimeout(obGuia, 0); });
-if (typeof atrasDentroApp === 'function') atrasDentroApp = (function(orig){
-  return function(){
-    if (document.getElementById('obBienvenida')) { if (obPaso > 0) { obPaso--; obPintar(); } else obTerminar(); return true; }
-    return orig.apply(this, arguments);
-  };
-})(atrasDentroApp);
+
 setInterval(function(){ if (!document.getElementById('obBienvenida') && obToca()) obAbrir(); }, 1200);

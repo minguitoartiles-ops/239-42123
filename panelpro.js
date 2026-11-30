@@ -616,9 +616,7 @@ csAceptar = (function(orig){ return function(){ orig(); setTimeout(comprobarCons
 comprobarConsentSalud = (function(orig){
   return function(){ orig(); if (!document.getElementById('consentSalud').classList.contains('show')) comprobarConsentImagen(); };
 })(comprobarConsentSalud);
-atrasDentroApp = (function(orig){
-  return function(){ if (capaVisible('consentImagen')) return true; return orig(); };   // hay que elegir una opción
-})(atrasDentroApp);
+
 /* Ajustes del cliente → Privacidad */
 htmlAjustes = (function(orig){
   return function(rol){
@@ -908,9 +906,7 @@ fsdTras('goTo', function(r, n){ if (n === 'perfil') pintarPerfilAlergias(); if (
   const sh = showScreen;
   showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarAlergiasFicha(); if (id === 'app') { pintarAlergiasPlan(); pintarPerfilAlergias(); } };
 })();
-atrasDentroApp = (function(orig){
-  return function(){ if (capaVisible('alergiasSheet')) { cerrarAlergias(); return true; } return orig(); };
-})(atrasDentroApp);
+
 
 /* v0.51 · Pestaña Clientes: colores de valoración en los recuadros (misma escala que Seguimientos) */
 function colorearTarjetasClientes(){

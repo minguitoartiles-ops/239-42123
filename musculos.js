@@ -187,7 +187,6 @@ toggleSesionHecha = (function(orig){
 })(toggleSesionHecha);
 fsdTras('goTo', function(r, n){ if (n === 'entreno') muPintarCliente(); });
 fsdTras('enPintarFilas', function(){ clearTimeout(muPintarCliente._t); muPintarCliente._t = setTimeout(muPintarCliente, 300); });
-if (typeof atrasDentroApp === 'function') atrasDentroApp = (function(orig){ return function(){ if (capaVisible('muHoja')) { mjCerrarHoja('muHoja'); return true; } return orig(); }; })(atrasDentroApp);
 
 /* ---------- figura del mapa en los datos del cliente (hombre / mujer) ---------- */
 if (typeof abrirEditarCliente === 'function') abrirEditarCliente = (function(orig){

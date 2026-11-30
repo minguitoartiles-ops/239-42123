@@ -104,16 +104,7 @@ function nuAplicarPlantilla(n){
   const r = card.querySelector('.nu-rapido');
   if (r) r.insertAdjacentElement('afterend', b); else card.insertBefore(b, card.firstChild.nextSibling);
 })();
-atrasDentroApp = (function(orig){
-  return function(){
-    if (capaVisible('nuPlantNombre')) { mjCerrarHoja('nuPlantNombre'); return true; }
-    if (capaVisible('nuPlantillas')) { mjCerrarHoja('nuPlantillas'); return true; }
-    if (capaVisible('prPagos')) { mjCerrarHoja('prPagos'); return true; }
-    if (capaVisible('prEmisor')) { mjCerrarHoja('prEmisor'); return true; }
-    if (capaVisible('prFactura')) { mjCerrarHoja('prFactura'); return true; }
-    return orig.apply(this, arguments);
-  };
-})(atrasDentroApp);
+
 
 /* =========================================================
    2 · Adherencia por comida
