@@ -936,18 +936,15 @@ function sgDescVisual(){
 }
 sgDescVisual();
 fsdTras('goTo', function(r, n){ if (n === 'seguimiento') setTimeout(sgDescVisual, 0); });
-guardarSeguimiento = (function(orig){
-  return function(){
-    const k = clienteActual, out = document.getElementById('rDescanso'), val = out ? out.textContent : null;
-    const r0 = orig.apply(this, arguments);
-    try {
-      const r = k && (typeof sgDeEstaSemana === 'function' ? sgDeEstaSemana(k) : (SEGUIMIENTOS[k] || [])[0]);
-      if (r && val) { r.d = val; programarGuardado(); }
-    } catch(e){}
-    setTimeout(sgDescVisual, 0);
-    return r0;
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const c = fsdLlamada(), k = c.puK, val = c.puVal;
+  try {
+    const r = k && (typeof sgDeEstaSemana === 'function' ? sgDeEstaSemana(k) : (SEGUIMIENTOS[k] || [])[0]);
+    if (r && val) { r.d = val; programarGuardado(); }
+  } catch(e){}
+  setTimeout(sgDescVisual, 0);
+});
+fsdAntes('guardarSeguimiento', function(){ const c = fsdLlamada(), out = document.getElementById('rDescanso'); c.puK = clienteActual; c.puVal = out ? out.textContent : null; });
 if (typeof sgRellenar === 'function') sgRellenar = (function(orig){
   return function(r){
     const x = orig.apply(this, arguments);

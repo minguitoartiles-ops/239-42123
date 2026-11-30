@@ -476,20 +476,20 @@ function exPasoIr(d){
 }
 fsdAntes('goTo', function(name){ if (name === 'seguimiento') exPaso = 0; });
 fsdTras('goTo', function(r, name){ if (name === 'seguimiento') exPasoPintar(); });
-guardarSeguimiento = (function(orig){
-  return function(){
-    const v = document.getElementById('view-seguimiento'), k = clienteActual, antes = k ? (SEGUIMIENTOS[k] || []).length : 0;
-    // si falta un dato obligatorio en otro paso, se salta a ese paso para que el aviso se vea
-    const fila = v && v.querySelectorAll('.esc-row')[1];
-    if (fila && !fila.querySelector('.esc-btn.on')) {
-      const pasos = Array.prototype.slice.call(v.querySelectorAll('.sg-block')), i = pasos.indexOf(fila.closest('.sg-block'));
-      if (i > -1 && i !== exPaso) { exPaso = i; exPasoPintar(); }
-    }
-    const r = orig.apply(this, arguments);
-    if (k && (SEGUIMIENTOS[k] || []).length > antes) { exPaso = 0; exPasoPintar(); }
-    return r;
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const c = fsdLlamada();
+  if (c.exK && (SEGUIMIENTOS[c.exK] || []).length > c.exAntes) { exPaso = 0; exPasoPintar(); }
+});
+fsdAntes('guardarSeguimiento', function(){
+  const v = document.getElementById('view-seguimiento'), c = fsdLlamada();
+  c.exK = clienteActual; c.exAntes = c.exK ? (SEGUIMIENTOS[c.exK] || []).length : 0;
+  // si falta un dato obligatorio en otro paso, se salta a ese paso para que el aviso se vea
+  const fila = v && v.querySelectorAll('.esc-row')[1];
+  if (fila && !fila.querySelector('.esc-btn.on')) {
+    const pasos = Array.prototype.slice.call(v.querySelectorAll('.sg-block')), i = pasos.indexOf(fila.closest('.sg-block'));
+    if (i > -1 && i !== exPaso) { exPaso = i; exPasoPintar(); }
+  }
+});
 
 /* =========================================================
    C12 · Ordenador: pestañas del cliente en la barra de arriba y atajos de teclado
@@ -744,19 +744,16 @@ toggleComida = (function(orig){
   };
 })(toggleComida);
 /* ---------- 4 · seguimientos: enviado, racha de semanas y semana de nota ---------- */
-guardarSeguimiento = (function(orig){
-  return function(){
-    const k = clienteActual, antes = (SEGUIMIENTOS[k] || []).length;
-    const r = orig.apply(this, arguments);
-    if (!exCliente() || !k || (SEGUIMIENTOS[k] || []).length <= antes) return r;
-    const lunes = mjISO(mjLunes()), s = SEGUIMIENTOS[k][0];
-    exLogro('seg-' + lunes, '📋', 'Seguimiento enviado', 'seg');
-    const n = exRachaSegs(k);
-    if (EX_HITOS.indexOf(n) > -1) exLogro('racha-seg-' + n + '-' + lunes, '👏', n + ' semanas seguidas enviando tu seguimiento', 'racha');
-    if (mjNum(s.e) >= 8 && mjNum(s.n) >= 8) exLogro('seg-top-' + lunes, '💪', 'Gran semana: entreno ' + s.e + '/10 y nutrición ' + s.n + '/10', 'top');
-    return r;
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const k = fsdLlamada().lgK;
+  if (!exCliente() || !k || (SEGUIMIENTOS[k] || []).length <= fsdLlamada().lgAntes) return;
+  const lunes = mjISO(mjLunes()), s = SEGUIMIENTOS[k][0];
+  exLogro('seg-' + lunes, '📋', 'Seguimiento enviado', 'seg');
+  const n = exRachaSegs(k);
+  if (EX_HITOS.indexOf(n) > -1) exLogro('racha-seg-' + n + '-' + lunes, '👏', n + ' semanas seguidas enviando tu seguimiento', 'racha');
+  if (mjNum(s.e) >= 8 && mjNum(s.n) >= 8) exLogro('seg-top-' + lunes, '💪', 'Gran semana: entreno ' + s.e + '/10 y nutrición ' + s.n + '/10', 'top');
+});
+fsdAntes('guardarSeguimiento', function(){ const c = fsdLlamada(); c.lgK = clienteActual; c.lgAntes = (SEGUIMIENTOS[c.lgK] || []).length; });
 /* ---------- tarjeta «Tus logros» en Progreso ---------- */
 function exPintarLogros(){
   const v = document.getElementById('view-progreso'); if (!v || !clienteActual || !exCliente()) return;

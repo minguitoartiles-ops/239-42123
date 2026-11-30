@@ -29,36 +29,35 @@ const MEDIDAS = [
   ['muslo', 'Muslo', 'cm']
 ];
 
-guardarSeguimiento = (function(orig){
-  return function(){
-    if (clienteActual) {
-      const sec = document.getElementById('view-seguimiento');
-      const nums = sec.querySelectorAll('.row2col input');
-      const txt = sec.querySelectorAll('.sg-text');
-      const med = {};
-      MEDIDAS.forEach(function(m, i){ med[m[0]] = numES(nums[i] && nums[i].value); });
-      const lista = SEGUIMIENTOS[clienteActual] = SEGUIMIENTOS[clienteActual] || [];
-      lista.unshift({
-        fecha: new Date().toISOString(),
-        s: 'Semana ' + (lista.length + 1) + ' · ' + fechaCorta(new Date().toISOString()),
-        peso: med.peso != null ? fmtNum(med.peso) + ' kg' : '—',
-        e: document.getElementById('rEntreno').textContent,
-        n: document.getElementById('rNutri').textContent,
-        m: leerEscala(sec, 1) || '—',
-        x: document.getElementById('rEstres').textContent,
-        agujetas: leerEscala(sec, 0) || '—',
-        prog: txt[0] ? txt[0].value.trim() : '',
-        obs: txt[2] ? txt[2].value.trim() : '',
-        med: med
-      });
-      programarGuardado();
-    }
-    orig();
-    pintarHistorialCliente();
-    pintarCambiosCuerpo();
-    pintarProgreso();
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  pintarHistorialCliente();
+  pintarCambiosCuerpo();
+  pintarProgreso();
+});
+fsdAntes('guardarSeguimiento', function(){
+  if (clienteActual) {
+    const sec = document.getElementById('view-seguimiento');
+    const nums = sec.querySelectorAll('.row2col input');
+    const txt = sec.querySelectorAll('.sg-text');
+    const med = {};
+    MEDIDAS.forEach(function(m, i){ med[m[0]] = numES(nums[i] && nums[i].value); });
+    const lista = SEGUIMIENTOS[clienteActual] = SEGUIMIENTOS[clienteActual] || [];
+    lista.unshift({
+      fecha: new Date().toISOString(),
+      s: 'Semana ' + (lista.length + 1) + ' · ' + fechaCorta(new Date().toISOString()),
+      peso: med.peso != null ? fmtNum(med.peso) + ' kg' : '—',
+      e: document.getElementById('rEntreno').textContent,
+      n: document.getElementById('rNutri').textContent,
+      m: leerEscala(sec, 1) || '—',
+      x: document.getElementById('rEstres').textContent,
+      agujetas: leerEscala(sec, 0) || '—',
+      prog: txt[0] ? txt[0].value.trim() : '',
+      obs: txt[2] ? txt[2].value.trim() : '',
+      med: med
+    });
+    programarGuardado();
+  }
+});
 
 function flecha(actual, anterior, unidad){
   if (actual == null || anterior == null) return '';
@@ -1405,19 +1404,17 @@ function vaciarSeguimiento(){
     if (inp) { inp.value = g[2]; out.textContent = g[2]; }
   });
 }
-guardarSeguimiento = (function(orig){
-  return function(){
-    const sec = document.getElementById('view-seguimiento');
-    const textos = Array.prototype.map.call(sec.querySelectorAll('.sg-text'), function(t){ return t.value.trim(); });
-    const lista = (clienteActual && SEGUIMIENTOS[clienteActual]) || [];
-    const antes = lista.length;
-    orig();
-    const nueva = (clienteActual && SEGUIMIENTOS[clienteActual]) || [];
-    if (nueva.length > antes && nueva[0]) { nueva[0].textos = textos; programarGuardado(); }
-    vaciarSeguimiento();
-    pintarSeguimientoAnterior();
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const c = fsdLlamada(), nueva = (clienteActual && SEGUIMIENTOS[clienteActual]) || [];
+  if (nueva.length > c.uxAntes && nueva[0]) { nueva[0].textos = c.uxTextos; programarGuardado(); }
+  vaciarSeguimiento();
+  pintarSeguimientoAnterior();
+});
+fsdAntes('guardarSeguimiento', function(){
+  const sec = document.getElementById('view-seguimiento'), c = fsdLlamada();
+  c.uxTextos = Array.prototype.map.call(sec.querySelectorAll('.sg-text'), function(t){ return t.value.trim(); });
+  c.uxAntes = ((clienteActual && SEGUIMIENTOS[clienteActual]) || []).length;
+});
 fsdTras('goTo', function(r, n){ if (n === 'seguimiento') pintarSeguimientoAnterior(); });
 
 /* =========================================================
@@ -1578,19 +1575,16 @@ fsdAntes('goTo', function(n){ if (n !== 'chat' && vozG.estado !== 'libre') termi
 setEscala = (function(orig){
   return function(btn, grupo, n){ orig(btn, grupo, n); const d = document.getElementById(grupo + 'Desc'); if (d) d.classList.remove('sin-elegir'); };
 })(setEscala);
-guardarSeguimiento = (function(orig){
-  return function(){
-    const sec = document.getElementById('view-seguimiento');
-    const filas = sec.querySelectorAll('.esc-row');
-    if (filas[1] && !filas[1].querySelector('.esc-btn.on')) {
-      toast('Elige tu grado de motivación antes de enviar.');
-      filas[1].scrollIntoView({ behavior: 'smooth', block: 'center' });
-      filas[1].classList.remove('falta'); void filas[1].offsetWidth; filas[1].classList.add('falta');
-      return;
-    }
-    orig();
-  };
-})(guardarSeguimiento);
+fsdAntes('guardarSeguimiento', function(){
+  const sec = document.getElementById('view-seguimiento');
+  const filas = sec.querySelectorAll('.esc-row');
+  if (filas[1] && !filas[1].querySelector('.esc-btn.on')) {
+    toast('Elige tu grado de motivación antes de enviar.');
+    filas[1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    filas[1].classList.remove('falta'); void filas[1].offsetWidth; filas[1].classList.add('falta');
+    return false;
+  }
+});
 
 /* =========================================================
    v0.50.5 · Notas de voz: formato según el móvil, ondas que siguen el audio,

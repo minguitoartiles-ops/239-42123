@@ -53,28 +53,27 @@ function sgEditar(){
   const c = document.getElementById('content'); if (c) c.scrollTop = 0;
 }
 function sgCancelarEdicion(){ sgEditando = false; sgPintarEstado(); }
-guardarSeguimiento = (function(orig){
-  return function(){
-    const k = clienteActual;
-    const previo = k ? sgDeEstaSemana(k) : null;
-    if (previo && !sgEditando && window.fsdSesionCliente && !isCoachView()) { toast('Ya enviaste el seguimiento de esta semana. Puedes editarlo.'); sgPintarEstado(); return; }
-    const antes = k ? (SEGUIMIENTOS[k] || []).length : 0;
-    const r = orig.apply(this, arguments);
-    const l = k && SEGUIMIENTOS[k];
-    if (sgEditando && previo && l && l.length > antes && l[1] === previo) {
-      const nuevo = l[0];
-      nuevo.fecha = previo.fecha; nuevo.s = previo.s; nuevo.editado = new Date().toISOString();
-      l.splice(1, 1);
-      sgEditando = false;
-      try { guardarTodo(); } catch(e){}
-      try { pintarHistorialCliente(); pintarProgreso(); } catch(e){}
-      toast('Seguimiento corregido ✓');
-    }
-    if (l && l.length > antes) sgEditando = false;
-    sgPintarEstado();
-    return r;
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){   // registrado antes que su «antes»: si este corta, no corre
+  const c = fsdLlamada(), k = c.sgK, previo = c.sgPrevio;
+  const l = k && SEGUIMIENTOS[k];
+  if (sgEditando && previo && l && l.length > c.sgAntes && l[1] === previo) {
+    const nuevo = l[0];
+    nuevo.fecha = previo.fecha; nuevo.s = previo.s; nuevo.editado = new Date().toISOString();
+    l.splice(1, 1);
+    sgEditando = false;
+    try { guardarTodo(); } catch(e){}
+    try { pintarHistorialCliente(); pintarProgreso(); } catch(e){}
+    toast('Seguimiento corregido ✓');
+  }
+  if (l && l.length > c.sgAntes) sgEditando = false;
+  sgPintarEstado();
+});
+fsdAntes('guardarSeguimiento', function(){
+  const c = fsdLlamada(), k = clienteActual;
+  const previo = k ? sgDeEstaSemana(k) : null;
+  if (previo && !sgEditando && window.fsdSesionCliente && !isCoachView()) { toast('Ya enviaste el seguimiento de esta semana. Puedes editarlo.'); sgPintarEstado(); return false; }
+  c.sgK = k; c.sgPrevio = previo; c.sgAntes = k ? (SEGUIMIENTOS[k] || []).length : 0;
+});
 fsdTras('goTo', function(r, n){ if (n === 'seguimiento') { if (!sgDeEstaSemana(clienteActual)) sgEditando = false; sgPintarEstado(); } });
 sgPintarEstado();
 
@@ -162,31 +161,31 @@ function sgFotoQuitar(ev, pos){
   delete sgFotosNuevas[pos]; if (sgFotosPrevias) delete sgFotosPrevias[pos];
   sgFotosPintar();
 }
-guardarSeguimiento = (function(orig){
-  return function(){
-    const k = clienteActual, l0 = k && (SEGUIMIENTOS[k] || [])[0];
-    const previas = sgFotosPrevias ? Object.assign({}, sgFotosPrevias) : {};
-    const r = orig.apply(this, arguments);
-    const nuevo = k && (SEGUIMIENTOS[k] || [])[0];
-    if (!nuevo || nuevo === l0) return r;                                   // no se guardó nada
-    const fotos = Object.keys(previas).map(function(pos){ return { pos: pos, id: previas[pos] }; });
-    const blobs = sgFotosNuevas, pend = Object.keys(blobs);
-    sgFotosNuevas = {}; sgFotosPrevias = null;
-    Promise.all(pend.map(function(pos, i){
-      const id = 'sf' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
-      return prOp('readwrite', function(st){ return st.put(blobs[pos], id); }).then(function(){
-        const j = fotos.findIndex(function(f){ return f.pos === pos; }); if (j > -1) fotos.splice(j, 1);
-        fotos.push({ pos: pos, id: id });
-      });
-    })).then(function(){
-      fotos.sort(function(a, b){ return SG_FOTO_POS.map(function(p){ return p[0]; }).indexOf(a.pos) - SG_FOTO_POS.map(function(p){ return p[0]; }).indexOf(b.pos); });
-      if (fotos.length) nuevo.fotos = fotos; else delete nuevo.fotos;
-      try { guardarTodo(); pintarHistorialCliente(); } catch(e){}
-      sgFotosPintar();
-    }).catch(function(){ toast('No se han podido guardar las fotos en este dispositivo'); });
-    return r;
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const c = fsdLlamada(), k = c.foK, previas = c.foPrevias;
+  const nuevo = k && (SEGUIMIENTOS[k] || [])[0];
+  if (!nuevo || nuevo === c.foL0) return;                                 // no se guardó nada
+  const fotos = Object.keys(previas).map(function(pos){ return { pos: pos, id: previas[pos] }; });
+  const blobs = sgFotosNuevas, pend = Object.keys(blobs);
+  sgFotosNuevas = {}; sgFotosPrevias = null;
+  Promise.all(pend.map(function(pos, i){
+    const id = 'sf' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
+    return prOp('readwrite', function(st){ return st.put(blobs[pos], id); }).then(function(){
+      const j = fotos.findIndex(function(f){ return f.pos === pos; }); if (j > -1) fotos.splice(j, 1);
+      fotos.push({ pos: pos, id: id });
+    });
+  })).then(function(){
+    fotos.sort(function(a, b){ return SG_FOTO_POS.map(function(p){ return p[0]; }).indexOf(a.pos) - SG_FOTO_POS.map(function(p){ return p[0]; }).indexOf(b.pos); });
+    if (fotos.length) nuevo.fotos = fotos; else delete nuevo.fotos;
+    try { guardarTodo(); pintarHistorialCliente(); } catch(e){}
+    sgFotosPintar();
+  }).catch(function(){ toast('No se han podido guardar las fotos en este dispositivo'); });
+});
+fsdAntes('guardarSeguimiento', function(){
+  const c = fsdLlamada();
+  c.foK = clienteActual; c.foL0 = c.foK && (SEGUIMIENTOS[c.foK] || [])[0];
+  c.foPrevias = sgFotosPrevias ? Object.assign({}, sgFotosPrevias) : {};
+});
 
 /* al editar el de esta semana, sus fotos salen en los huecos */
 sgRellenar = (function(orig){

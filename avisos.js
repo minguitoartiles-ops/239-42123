@@ -246,22 +246,19 @@ editarPlan = (function(orig){
 })(editarPlan);
 
 /* Seguimiento enviado por el cliente → avisa a los dos profesionales */
-guardarSeguimiento = (function(orig){
-  return function(){
-    const k = clienteActual;
-    const antes = k ? (SEGUIMIENTOS[k] || []).length : 0;
-    orig();
-    if (!k || !clientesData[k]) return;
-    const lista = SEGUIMIENTOS[k] || [];
-    if (lista.length <= antes) return;
-    const r = lista[0];
-    const partes = [];
-    if (r.peso && r.peso !== '—') partes.push(r.peso);
-    if (r.e) partes.push('Entreno ' + r.e + '/10');
-    if (r.n) partes.push('Nutrición ' + r.n + '/10');
-    avisarPros('seguimientos', clientesData[k].nombre + ' ha enviado su seguimiento', partes.join(' · '), { cliente: k, vista: 'seguimientos' });
-  };
-})(guardarSeguimiento);
+fsdTras('guardarSeguimiento', function(){
+  const c = fsdLlamada(), k = c.avK;
+  if (!k || !clientesData[k]) return;
+  const lista = SEGUIMIENTOS[k] || [];
+  if (lista.length <= c.avAntes) return;
+  const r = lista[0];
+  const partes = [];
+  if (r.peso && r.peso !== '—') partes.push(r.peso);
+  if (r.e) partes.push('Entreno ' + r.e + '/10');
+  if (r.n) partes.push('Nutrición ' + r.n + '/10');
+  avisarPros('seguimientos', clientesData[k].nombre + ' ha enviado su seguimiento', partes.join(' · '), { cliente: k, vista: 'seguimientos' });
+});
+fsdAntes('guardarSeguimiento', function(){ const c = fsdLlamada(); c.avK = clienteActual; c.avAntes = c.avK ? (SEGUIMIENTOS[c.avK] || []).length : 0; });
 
 /* El profesional abre los seguimientos → el cliente sabe que se han revisado */
 goToSeguimientos = (function(orig){
