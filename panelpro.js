@@ -403,9 +403,7 @@ goToSeguimientos = (function(orig){
   const sh = showScreen;
   showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarPendientesFicha(); };
 })();
-goToCliente = (function(orig){
-  return function(k){ orig(k); pintarPendientesFicha(); };
-})(goToCliente);
+fsdTras('goToCliente', function(){ pintarPendientesFicha(); });
 window.addEventListener('storage', function(){ pintarPendientesFicha(); });
 
 /* =========================================================
@@ -1265,7 +1263,7 @@ function pintarActividadFicha(){
    ========================================================= */
 const TABS_CLIENTE = ['hoy', 'plan', 'entreno', 'progreso', 'chat', 'ajustes'];
 let chatDesdeTabChats = false;
-goToCliente = (function(orig){ return function(k){ chatDesdeTabChats = false; orig(k); }; })(goToCliente);
+fsdAntes('goToCliente', function(){ chatDesdeTabChats = false; });
 abrirChatPro = function(k){ goToCliente(k); chatDesdeTabChats = true; verConversacion(); };
 /* 8/11 · «Volver» de la ficha = atrás del móvil: a la pestaña de donde se vino (Clientes, Seguimientos, Entrenamientos…) */
 function fichaVolver(){ abrirTabPro(tabProActual && tabProActual !== 'ajustes' ? tabProActual : 'clientes'); }

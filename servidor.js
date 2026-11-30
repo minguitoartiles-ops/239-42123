@@ -386,9 +386,7 @@ function svPintarFichaCodigo(){
     if (lbl) lbl.textContent = 'Código de acceso';
   }
 }
-goToCliente = (function(orig){
-  return function(){ const r = orig.apply(this, arguments); try { svPintarFichaCodigo(); } catch(e){} return r; };
-})(goToCliente);
+fsdTras('goToCliente', function(){ svPintarFichaCodigo(); });
 
 /* ---------- editar datos del cliente: se guarda en el servidor ---------- */
 guardarEditarCliente = (function(orig){

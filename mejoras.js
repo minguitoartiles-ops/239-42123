@@ -365,7 +365,7 @@ goToAlta = (function(orig){
 })(goToAlta);
 /* la semana se recalcula siempre con la fecha de alta */
 actualizarPanel = (function(orig){ return function(){ mjRefrescarSemanas(); orig(); }; })(actualizarPanel);
-goToCliente = (function(orig){ return function(k){ mjRefrescarSemanas(); orig(k); }; })(goToCliente);
+fsdAntes('goToCliente', function(){ mjRefrescarSemanas(); });
 enterApp = (function(orig){ return function(){ mjRefrescarSemanas(); orig(); }; })(enterApp);
 /* D1 · Las medidas del alta cuentan como punto de partida («seguimiento 0») */
 tarjetaSeguimiento = (function(orig){
@@ -403,17 +403,14 @@ sgAnterior = (function(orig){
   return function(){ return orig() || (clienteActual ? mjBase(clienteActual) : null); };
 })(sgAnterior);
 /* la ficha muestra el peso de partida */
-goToCliente = (function(orig){
-  return function(k){
-    orig(k);
-    const d = clientesData[k], b = mjBase(k), segs = SEGUIMIENTOS[k] || [];
+fsdTras('goToCliente', function(r, k){
+    const b = mjBase(k), segs = SEGUIMIENTOS[k] || [];
     if (b && b.med.peso != null && !segs.length) { setTxt('cd-peso', fmtNum(b.med.peso) + ' kg'); setTxt('cd-pesoDelta', 'Peso inicial'); }
     else if (b && b.med.peso != null && segs[0] && segs[0].med && segs[0].med.peso != null) {
       const df = segs[0].med.peso - b.med.peso;
       setTxt('cd-pesoDelta', (df > 0 ? '+' : (df < 0 ? '−' : '')) + fmtNum(Math.abs(df)) + ' kg desde el inicio');
     }
-  };
-})(goToCliente);
+});
 
 /* =========================================================
    B11 · «Mensajes sin leer» en rojo solo si hay alguno
@@ -1030,7 +1027,7 @@ function guardarTarifa(){
   const sh = showScreen;
   showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarSuscripcionFicha(); };
 })();
-goToCliente = (function(orig){ return function(k){ orig(k); pintarSuscripcionFicha(); }; })(goToCliente);
+fsdTras('goToCliente', function(){ pintarSuscripcionFicha(); });
 
 /* ---------- tarjeta del panel: estado del pago cuando requiere atención ---------- */
 pintarListaClientes = (function(orig){
@@ -1490,7 +1487,7 @@ function mjPintarFichaSemana(){
   }
   setTxt('cd-revision', txt);
 }
-goToCliente = (function(orig){ return function(k){ orig(k); mjPintarFichaSemana(); }; })(goToCliente);
+fsdTras('goToCliente', function(){ mjPintarFichaSemana(); });
 (function(){
   const sh = showScreen;
   showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') mjPintarFichaSemana(); if (id === 'view-coach-ajustes') setTxt('ajustesWho', coachActivo ? coachActivo.u + ' · ' + coachActivo.rol : 'Fitnessindramas'); };
