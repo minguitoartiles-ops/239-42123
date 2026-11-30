@@ -59,6 +59,7 @@ async function preparar(pg, rol, D){
   await pg.evaluate(({ rol, D }) => {
     document.querySelectorAll('.ob-capa, #cookieBanner').forEach(x => x.remove());
     try { localStorage.setItem('fsd_consent', JSON.stringify({ v: POLICY_V, pref: true, ts: Date.now() })); } catch(e){}
+    try { localStorage.setItem('fsd_ios_instalar', String(Date.now())); } catch(e){}   // sin el recordatorio de «Añade la app» (sale a los 4 s y hacía que unas capturas salieran a veces con él y a veces sin él)
     const nutP = { v: 1, comidas: [{ id: 'm1', titulo: 'Desayuno', grupos: {} }, { id: 'm2', titulo: 'Comida', grupos: {} }] };
     const nutR = { v: 1, comidas: {}, elegidos: {} };
     [['cliA', 'Pedro Pitos', 'ABCD2345'], ['cliB', 'Verónica González Herrera', 'EFGH6789']].forEach(function(c){
