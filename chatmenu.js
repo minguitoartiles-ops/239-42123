@@ -351,6 +351,4 @@ document.addEventListener('click', function(e){
   cmAbrirVisor(img.src, img.alt);
 }, true);
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && cmVisorAbierto()) { e.stopPropagation(); cmCerrarVisor(); } }, true);
-if (typeof atrasDentroApp === 'function') atrasDentroApp = (function(orig){
-  return function(){ if (cmVisorAbierto()) { cmCerrarVisor(); return true; } return orig.apply(this, arguments); };
-})(atrasDentroApp);
+

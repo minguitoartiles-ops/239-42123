@@ -154,9 +154,7 @@ function nhCompartirCompra(lista){
   const ok = function(){ toast('Lista copiada'); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ toast('No se ha podido copiar'); });
 }
-if (typeof atrasDentroApp === 'function') atrasDentroApp = (function(orig){
-  return function(){ if (document.getElementById('nhCompra')) { nhCerrarCompra(); return true; } return orig.apply(this, arguments); };
-})(atrasDentroApp);
+
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('nhCompra')) nhCerrarCompra(); });
 /* botón en la tarjeta «Hoy» */
 nhPintar = (function(orig){

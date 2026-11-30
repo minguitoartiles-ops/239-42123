@@ -464,7 +464,6 @@ function crearPlanRapido(){
   b.onclick = abrirPlanRapido;
   card.insertBefore(b, card.firstChild.nextSibling);
 })();
-atrasDentroApp = (function(orig){ return function(){ if (capaVisible('nuPlanRapido')) { mjCerrarHoja('nuPlanRapido'); return true; } return orig(); }; })(atrasDentroApp);
 
 /* =========================================================
    Navegación entre clientes en el plan (flechas junto al nombre)

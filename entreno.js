@@ -787,13 +787,7 @@ function enImportarRespuesta(){
       if (nuevos.length) try { localStorage.setItem(EN_EJ_KEY, JSON.stringify(EX_CATALOG.filter(function(e){ return e.custom; }).map(function(e){ return { n: e.n, m: e.m, e: e.e }; }))); } catch(e){}
       enAplicarPlanGenerado(plan.map(function(d, i){ return [d[0] || 'Día ' + (i + 1), d[1]]; })); mjCerrarHoja('enAsistente'); toast('Plan importado. Revísalo y ajústalo.'); } });
 }
-atrasDentroApp = (function(orig){
-  return function(){
-    const capas = ['enAsistente', 'enPlantillas', 'enPlantNombre'];
-    for (let i = 0; i < capas.length; i++) if (capaVisible(capas[i])) { mjCerrarHoja(capas[i]); return true; }
-    return orig();
-  };
-})(atrasDentroApp);
+
 
 /* =========================================================
    9 · Barra de abajo según el rol:  Clientes · Entrenos|Nutrición · Chats · Seguimientos · Más
@@ -1468,7 +1462,6 @@ mjCambioDeSemana = (function(orig){
     return r;
   };
 })(mjCambioDeSemana);
-atrasDentroApp = (function(orig){ return function(){ if (capaVisible('enTecHoja')) { mjCerrarHoja('enTecHoja'); return true; } return orig(); }; })(atrasDentroApp);
 enTecSync();
 
 /* =========================================================
