@@ -35,18 +35,37 @@ test('los «antes» corren del último registrado al primero (como las capas) y 
   assert.deepEqual(c.traza, ['a2', 'a1', 'irA:hoy']);
 });
 
-test('un «antes» que devuelve false cancela la llamada y sus «después»', () => {
+test('un «antes» que devuelve false corta como una capa: ni la función ni lo «de dentro»; lo «de fuera», sí', () => {
   const c = app();
-  const r = ejecutar(c, `fsdAntes('irA', function(p){ return p !== 'bloqueada'; });
-                         fsdTras('irA', function(){ traza.push('tras'); });
+  const r = ejecutar(c, `fsdTras('irA', function(){ traza.push('dentro'); });          // capa 1 (de dentro)
+                         fsdTras('irA', function(){ traza.push('propio'); });          // capa 2: su «después»…
+                         fsdAntes('irA', function(p){ traza.push('control'); return p !== 'bloqueada'; });   // …y su control
+                         fsdAntes('irA', function(){ traza.push('fuera-antes'); });    // capa 3 (de fuera)
+                         fsdTras('irA', function(){ traza.push('fuera-despues'); });
                          fsdInstalarGanchos(); irA('bloqueada');`);
   assert.equal(r, undefined);
-  assert.deepEqual(c.traza, []);
+  assert.deepEqual(c.traza, ['fuera-antes', 'control', 'fuera-despues']);
 });
 
-test('un «antes» que falla cancela la llamada (un control de seguridad roto no deja pasar) y se avisa', () => {
+test('es lo mismo que hacían las capas encadenadas', () => {
+  const capas = app(), ganchos = app();
+  ejecutar(capas, `irA = (function(o){ return function(p){ const r = o(p); traza.push('dentro'); return r; }; })(irA);
+                   irA = (function(o){ return function(p){ if (p === 'bloqueada') { traza.push('control'); return; } const r = o(p); traza.push('propio'); return r; }; })(irA);
+                   irA = (function(o){ return function(p){ traza.push('fuera-antes'); const r = o(p); traza.push('fuera-despues'); return r; }; })(irA);
+                   irA('bloqueada'); irA('hoy');`);
+  ejecutar(ganchos, `fsdTras('irA', function(){ traza.push('dentro'); });
+                     fsdTras('irA', function(){ traza.push('propio'); });
+                     fsdAntes('irA', function(p){ if (p === 'bloqueada') { traza.push('control'); return false; } });
+                     fsdAntes('irA', function(){ traza.push('fuera-antes'); });
+                     fsdTras('irA', function(){ traza.push('fuera-despues'); });
+                     fsdInstalarGanchos(); irA('bloqueada'); irA('hoy');`);
+  assert.deepEqual(ganchos.traza, capas.traza);
+});
+
+test('un «antes» que falla corta la llamada entera (un control de seguridad roto no deja pasar) y se avisa', () => {
   const c = app();
   ejecutar(c, `fsdAntes('irA', function(){ throw new Error('roto'); });
+               fsdTras('irA', function(){ traza.push('fuera-despues'); });
                fsdInstalarGanchos(); irA('hoy');`);
   assert.deepEqual(c.traza, []);
   assert.match(c.errores[0], /^\[gancho irA\]/);
