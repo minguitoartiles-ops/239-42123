@@ -4,15 +4,17 @@ La versión sube cada 10 cambios o mejoras (norma desde la 0.47) y la tercera ci
 (norma desde el 19/10/2026 23:14): 0.48 → 0.48.1 → 0.48.2 → … → 0.49.
 
 ## Herramientas del repositorio (no cambian la app ni cuentan para la versión)
+- 30/11/2026 · **Medida de capas más completa:** `medir_codigo.mjs` cuenta también las capas escritas en forma de lista (`[...].forEach(… window[n] = …)`) y las de «const g = x; x = function», que antes no veía. Con la medida nueva: 546 capas al empezar (30/11, PR #62) y 421 ahora; la más envuelta pasa a ser `showScreen` (18).
 - 30/11/2026 · **Capturas estables:** las pruebas de pantallas ya no dejan salir el recordatorio «Añade la app a tu pantalla de inicio» (aparece a los 4 segundos y hacía que la captura de Tareas saliera unas veces con él y otras sin él, y el comparador avisaba en falso).
 - 30/11/2026 · **Comparador «antes y después»** (`pruebas/herramientas/comparar.cjs`, revisión del código 2): en cada PR, GitHub abre la app de antes y la nueva, hace lo mismo en las dos (107 comprobaciones: navegación, «atrás» con 28 ventanas, ficha de cliente como entrenador y dietista) y compara también las 62 capturas píxel a píxel. Solo informa. Las capturas se hacen ya sin animaciones, para que salgan siempre iguales.
 - 30/11/2026 · **Herramientas de calidad de las grandes empresas** en cada PR: revisor de código (ESLint), seguridad automática (CodeQL y Dependabot), diseño y rendimiento (Lighthouse) y pruebas de pantallas (62 capturas con Playwright), más unas medidas del código para vigilar el código espagueti. Viven en `pruebas/herramientas/` y `.github/`. Quitada una llamada a una función que no existe (`ruPlegableActualizar`, en cliente.js), que no hacía nada. **Norma nueva de Domingo:** revisión del código cada 10 PR (la primera, el 30/11/2026: `claude/revision-codigo-2026-11-30.md`).
 
 ## Versión 0.97 (actual)
-Cambios acumulados hacia la 0.98: **0 de 10**
+Cambios acumulados hacia la 0.98: **2 de 10**
 
 ### Hacia la 0.98
-(ninguno todavía)
+1. 30/11/2026 · **Saneamiento 9: las pestañas del panel sin capas.** `abrirTabPro` tenía 11 capas en 10 archivos: cada pestaña (Chats, Pagos, Entrenamientos, Más, Recetas, Mis tareas) se abría con una capa que «se quedaba» con su pestaña, más el cambio de «Más» por Ajustes (móvil y ordenador), «las recetas son de Fátima», salir del cliente guardando, el origen de la multitarea y la barra de abajo. Todas pasan a ganchos, que ya hacen lo mismo que esas capas: una pestaña que se abre «corta» como lo hacía su capa, y ganchos.js permite que un «antes» cambie el valor para lo de dentro («Más» → «Ajustes»). El comparador recorre todas las pestañas en móvil y ordenador (174 comprobaciones): 0 diferencias. → 0.97.0-1 (caché)
+2. 30/11/2026 · **Saneamiento 10: «enviar mensaje» sin capas, y las últimas capas de «ir a una pantalla».** `sendMsg` tenía 11 capas en 9 archivos (guardar al instante, avatares, avisos a cliente y profesionales, «sin leer», contadores, chats del ordenador, respuestas citadas, borrador, «sin contestar» y el envío por el servidor, que «corta» el de siempre); todas pasan a ganchos. Además, `goTo` aún tenía 6 capas escritas en forma de lista (en constructor.js y pulido.js) que la medida no contaba: también pasan a ganchos, así que ahora sí no le queda ninguna. Comprobado: el comparador envía mensajes como cliente y como profesional (vacío, normal y respondiendo a otro) y compara burbujas, avisos y datos guardados (182 comprobaciones, 0 diferencias); y, aparte, el envío por el servidor (vacío, demasiado largo y normal): igual. → **0.97.1**
 
 ## Versión 0.96 → 0.97.0
 

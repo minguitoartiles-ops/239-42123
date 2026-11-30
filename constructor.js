@@ -177,8 +177,8 @@ document.addEventListener('change', function(e){
   clearTimeout(ruT); ruT = setTimeout(ruPintarCompacta, 60);
 }, true);
 /* cualquier repintado del plan o cambio de pantalla vuelve a aplicar la vista */
-fsdTras('editarPlan', function(){ setTimeout(ruPintarCompacta, 0); });
-['goTo', 'enTodoSync', 'enPrepararEdicion', 'cargarPlan', 'enDeshacer', 'pickExercise', 'escLayout'].forEach(function(n){
+['editarPlan', 'goTo'].forEach(function(n){ fsdTras(n, function(){ setTimeout(ruPintarCompacta, 0); }); });
+['enTodoSync', 'enPrepararEdicion', 'cargarPlan', 'enDeshacer', 'pickExercise', 'escLayout'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const o = window[n];
   window[n] = function(){ const r = o.apply(this, arguments); setTimeout(ruPintarCompacta, 0); return r; };

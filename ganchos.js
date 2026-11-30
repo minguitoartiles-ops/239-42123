@@ -3,7 +3,8 @@
    En vez de envolver una función una y otra vez (goTo llegó a tener 33 capas), cada módulo registra
    lo que quiere hacer:
      · fsdTras('goTo', fn)  → después. fn recibe (resultado, ...argumentos originales).
-     · fsdAntes('goTo', fn) → antes. fn recibe (...argumentos originales).
+     · fsdAntes('goTo', fn) → antes. fn recibe (...argumentos) y fsdLlamada().args, que puede cambiar (como una capa
+                              que llamaba a la de dentro con otro valor): lo de dentro recibe el valor cambiado.
    Al final de la carga (fsdInstalarGanchos, en datos.js) se envuelve cada función UNA sola vez, como capa
    exterior (y nunca dos: si después alguien pone otra capa encima, los ganchos siguen corriendo una sola vez).
 
@@ -49,16 +50,16 @@ function fsdEnvolver(nombre){
   FSD_ENVUELTAS[nombre] = true;
   const env = function(){
     const args = Array.prototype.slice.call(arguments);
-    FSD_LLAMADAS.push({});
+    FSD_LLAMADAS.push({ args: args });
     try {
       const antes = FSD_ANTES[nombre] || [];
       let corte = 0, r;                                    // corte: n.º del «antes» que cortó (0 = ninguno)
       for (let i = antes.length - 1; i >= 0; i--) {
         let sigue;
-        try { sigue = antes[i].apply(this, args) !== false; } catch(e){ fsdFalloGancho(nombre, e); return undefined; }
+        try { sigue = antes[i].apply(this, args.slice()) !== false; } catch(e){ fsdFalloGancho(nombre, e); return undefined; }
         if (!sigue) { corte = antes[i].__fsdN; break; }
       }
-      if (!corte) r = orig.apply(this, arguments);
+      if (!corte) r = orig.apply(this, args);
       const tras = [r].concat(args);
       fsdOrden(FSD_GANCHOS[nombre] || []).forEach(function(f){
         if (f.__fsdN < corte) return;                      // los «de dentro» de un corte no corren
