@@ -1153,8 +1153,8 @@ function mjRevisarCliente(){
   esperar(0);
 }
 enterApp = (function(orig){ return function(){ orig(); mjRevisarCliente(); }; })(enterApp);
+fsdTras('goTo', function(r, n){ if (n === 'hoy') mjBannerPago(); });   // registrado antes que su «antes»: si este corta, no corre
 fsdAntes('goTo', function(){ if (window.fsdSesionCliente && !isCoachView() && mjBloqueoCliente()) return false; });   // acceso pausado: no se cambia de pantalla
-fsdTras('goTo', function(r, n){ if (n === 'hoy') mjBannerPago(); });
 
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') mjRevisarCliente(); });
 entrarAlPanel = (function(orig){ return function(){ orig(); revisarPagos(); actualizarPanel(); }; })(entrarAlPanel);
