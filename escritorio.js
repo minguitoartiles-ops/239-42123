@@ -381,13 +381,9 @@ abrirChatPro = (function(orig){
   };
 })(abrirChatPro);
 /* la lista de chats de la izquierda se actualiza al enviar */
-sendMsg = (function(orig){
-  return function(){
-    const r = orig.apply(this, arguments);
-    if (escActivo() && document.getElementById('view-coach-chats').classList.contains('esc-izq') && typeof pintarChatsPro === 'function') setTimeout(pintarChatsPro, 50);
-    return r;
-  };
-})(sendMsg);
+fsdTras('sendMsg', function(){
+  if (escActivo() && document.getElementById('view-coach-chats').classList.contains('esc-izq') && typeof pintarChatsPro === 'function') setTimeout(pintarChatsPro, 50);
+});
 
 /* arranque */
 entrarAlPanel = (function(orig){ return function(){ orig(); escLayout(); }; })(entrarAlPanel);

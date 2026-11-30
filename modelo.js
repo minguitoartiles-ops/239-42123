@@ -446,18 +446,18 @@ if (typeof ddBuscar === 'function') ddBuscar = (function(orig){
 if (typeof cmResponder === 'function') cmResponder = (function(orig){
   return function(b){ const r = orig.apply(this, arguments); if (cmReply) cmReply.mid = fsdMdIdDe(b); return r; };
 })(cmResponder);
-sendMsg = (function(orig){
-  return function(){
-    const mid = typeof cmReply !== 'undefined' && cmReply ? cmReply.mid : '';
-    const l = document.getElementById('chatList'), antes = l ? l.querySelectorAll('.bubble').length : 0;
-    const r = orig.apply(this, arguments);
-    if (mid && l) {
-      const bs = l.querySelectorAll('.bubble'), b = bs.length > antes ? bs[bs.length - 1] : null, q = b && b.querySelector('.rp-q');
-      if (q && !q.getAttribute('data-mid')) { q.setAttribute('data-mid', mid); try { guardarChat(); guardarTodo(); } catch(e){} }
-    }
-    return r;
-  };
-})(sendMsg);
+fsdTras('sendMsg', function(){
+  const c = fsdLlamada(), l = document.getElementById('chatList');
+  if (c.moMid && l) {
+    const bs = l.querySelectorAll('.bubble'), b = bs.length > c.moAntes ? bs[bs.length - 1] : null, q = b && b.querySelector('.rp-q');
+    if (q && !q.getAttribute('data-mid')) { q.setAttribute('data-mid', c.moMid); try { guardarChat(); guardarTodo(); } catch(e){} }
+  }
+});
+fsdAntes('sendMsg', function(){
+  const c = fsdLlamada(), l = document.getElementById('chatList');
+  c.moMid = typeof cmReply !== 'undefined' && cmReply ? cmReply.mid : '';
+  c.moAntes = l ? l.querySelectorAll('.bubble').length : 0;
+});
 document.addEventListener('click', function(e){
   const q = e.target.closest && e.target.closest('#chatList .rp-q[data-mid]'); if (!q) return;
   const o = fsdMdMsgPorId(q.getAttribute('data-mid'));
