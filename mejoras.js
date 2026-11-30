@@ -669,14 +669,13 @@ pintarCampanas = (function(orig){
   const i = TABS_CLIENTE.indexOf('ajustes'); if (i > -1) TABS_CLIENTE.splice(i, 1);
 })();
 /* ajustes ahora cuelga del perfil: el atrás vuelve al perfil */
-goTo = (function(orig){
-  return function(n, s){
-    if (n === 'ajustes' && !s && vistaActual !== 'perfil' && navHist[navHist.length - 1] !== 'perfil' && vistaActual !== 'ajustes') { orig('perfil', s); }
-    orig(n, s);
-    if (TABS_CLIENTE.indexOf(n) > -1 && !isCoachView()) navHist.length = 0;   // una pestaña principal empieza de cero
-    if (n === 'ajustes' || n === 'perfil') Array.prototype.forEach.call(document.querySelectorAll('#app .tb .tbi'), function(b){ b.classList.remove('active'); });
-  };
-})(goTo);
+fsdAntes('goTo', function(n, s){
+  if (n === 'ajustes' && !s && vistaActual !== 'perfil' && navHist[navHist.length - 1] !== 'perfil' && vistaActual !== 'ajustes') goTo('perfil', s);
+});
+fsdTras('goTo', function(r, n){
+  if (TABS_CLIENTE.indexOf(n) > -1 && !isCoachView()) navHist.length = 0;   // una pestaña principal empieza de cero
+  if (n === 'ajustes' || n === 'perfil') Array.prototype.forEach.call(document.querySelectorAll('#app .tb .tbi'), function(b){ b.classList.remove('active'); });
+});
 
 /* =========================================================
    D9 · Copia de seguridad: recordatorio semanal para los profesionales
@@ -1157,7 +1156,8 @@ function mjRevisarCliente(){
   esperar(0);
 }
 enterApp = (function(orig){ return function(){ orig(); mjRevisarCliente(); }; })(enterApp);
-goTo = (function(orig){ return function(n, s){ if (window.fsdSesionCliente && !isCoachView() && mjBloqueoCliente()) return; orig(n, s); if (n === 'hoy') mjBannerPago(); }; })(goTo);
+fsdAntes('goTo', function(){ if (window.fsdSesionCliente && !isCoachView() && mjBloqueoCliente()) return false; });   // acceso pausado: no se cambia de pantalla
+fsdTras('goTo', function(r, n){ if (n === 'hoy') mjBannerPago(); });
 atrasDentroApp = (function(orig){ return function(){ if (capaVisible('mjBloqueo')) return true; return orig(); }; })(atrasDentroApp);
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') mjRevisarCliente(); });
 entrarAlPanel = (function(orig){ return function(){ orig(); revisarPagos(); actualizarPanel(); }; })(entrarAlPanel);

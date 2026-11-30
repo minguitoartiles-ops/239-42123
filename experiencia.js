@@ -474,7 +474,8 @@ function exPasoIr(d){
   exPaso += d; exPasoPintar();
   const cab = document.getElementById('sgPasoCab'); if (cab) exIrA(cab, 8);
 }
-goTo = (function(orig){ return function(name){ if (name === 'seguimiento') exPaso = 0; const r = orig.apply(this, arguments); if (name === 'seguimiento') exPasoPintar(); return r; }; })(goTo);
+fsdAntes('goTo', function(name){ if (name === 'seguimiento') exPaso = 0; });
+fsdTras('goTo', function(r, name){ if (name === 'seguimiento') exPasoPintar(); });
 guardarSeguimiento = (function(orig){
   return function(){
     const v = document.getElementById('view-seguimiento'), k = clienteActual, antes = k ? (SEGUIMIENTOS[k] || []).length : 0;

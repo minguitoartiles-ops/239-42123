@@ -406,22 +406,19 @@ pintarSegsResumen = (function(orig){
   if (TABS_CLIENTE.indexOf('ajustes') < 0) TABS_CLIENTE.push('ajustes');
 })();
 function clIrAjustes(){ navHist.length = 0; goTo('ajustes', true); }
-goTo = (function(orig){
-  return function(n, s){
-    const prev = vistaActual, hist = navHist.slice();
-    const r = orig.apply(this, arguments);
-    /* desde el perfil, «Ajustes» es una subpantalla: Volver regresa al perfil */
-    if (!isCoachView() && n === 'ajustes' && prev === 'perfil' && !s) { navHist.length = 0; Array.prototype.push.apply(navHist, hist.concat(['perfil'])); pintarAtras(); }
-    if (!isCoachView()) {
-      const ta = document.getElementById('tab-ajustes');
-      if (ta) ta.classList.toggle('active', n === 'ajustes');
-      if (n === 'hoy') clPintarProgresoHoy();
-      if (n === 'ajustes') clQuitarSalirAjustes();
-      if (n === 'perfil') clPintarPerfil();
-    }
-    return r;
-  };
-})(goTo);
+fsdAntes('goTo', function(){ const c = fsdLlamada(); c.clPrev = vistaActual; c.clHist = navHist.slice(); });
+fsdTras('goTo', function(r, n, s){
+  const c = fsdLlamada();
+  /* desde el perfil, «Ajustes» es una subpantalla: Volver regresa al perfil */
+  if (!isCoachView() && n === 'ajustes' && c.clPrev === 'perfil' && !s) { navHist.length = 0; Array.prototype.push.apply(navHist, c.clHist.concat(['perfil'])); pintarAtras(); }
+  if (!isCoachView()) {
+    const ta = document.getElementById('tab-ajustes');
+    if (ta) ta.classList.toggle('active', n === 'ajustes');
+    if (n === 'hoy') clPintarProgresoHoy();
+    if (n === 'ajustes') clQuitarSalirAjustes();
+    if (n === 'perfil') clPintarPerfil();
+  }
+});
 
 /* --- progreso de un vistazo al final de «Hoy» --- */
 function clPintarProgresoHoy(){
@@ -959,7 +956,7 @@ function clSinEdicion(){
   try { closeExercisePicker(); closeFoodPicker(); cerrarVideoModal(); } catch(e){}
 }
 enterApp = (function(orig){ return function(){ clSinEdicion(); const r = orig.apply(this, arguments); clSinEdicion(); return r; }; })(enterApp);
-goTo = (function(orig){ return function(){ if (window.fsdSesionCliente) clSinEdicion(); return orig.apply(this, arguments); }; })(goTo);
+fsdAntes('goTo', function(){ if (window.fsdSesionCliente) clSinEdicion(); });
 
 /* ---------- 21/10 · Entrar al plan desde el chat = igual que desde el cliente ----------
    En la vista del profesional, al cambiar con las pestañas (Chat → Entrenamiento o Nutrición) a SU área,

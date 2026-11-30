@@ -317,16 +317,14 @@ pintarAtras = function(){
 };
 
 (function(){
-  const origGoTo = goTo;
-  goTo = function(name, sinHist){
-    const antes = vistaActual;
-    origGoTo(name, sinHist);
+  fsdAntes('goTo', function(){ fsdLlamada().uxAntes = vistaActual; });
+  fsdTras('goTo', function(r, name){
     if (name === 'hoy') { pintarChatHero(); pintarCambiosCuerpo(); }
     if (name === 'seguimiento') pintarHistorialCliente();
     if (name === 'progreso') pintarProgreso();
     if (name !== 'chat') cerrarEmojis();
-    if (antes !== name) animar(document.getElementById('view-' + name), navDir || (tabs.indexOf(name) > -1 ? 'tab' : 'push'));
-  };
+    if (fsdLlamada().uxAntes !== name) animar(document.getElementById('view-' + name), navDir || (tabs.indexOf(name) > -1 ? 'tab' : 'push'));
+  });
   const origVolver = volverAtras;
   volverAtras = function(){ navDir = 'pop'; try { origVolver(); } finally { navDir = null; } };
 
@@ -1147,8 +1145,7 @@ function ocultarToast(){
 (function(){
   const sh = showScreen;
   showScreen = function(id){ ocultarToast(); sh(id); };
-  const g = goTo;
-  goTo = function(n, s){ if (n !== vistaActual) ocultarToast(); g(n, s); };
+  fsdAntes('goTo', function(n){ if (n !== vistaActual) ocultarToast(); });
 })();
 
 /* =========================================================
@@ -1581,9 +1578,7 @@ recUI = (function(orig){
   });
 })();
 /* si se sale del chat a mitad de grabación, se descarta */
-goTo = (function(orig){
-  return function(n, s){ if (n !== 'chat' && vozG.estado !== 'libre') terminarGrabacion(false); orig(n, s); };
-})(goTo);
+fsdAntes('goTo', function(n){ if (n !== 'chat' && vozG.estado !== 'libre') terminarGrabacion(false); });
 
 /* =========================================================
    v0.50.4 · Seguimiento: la motivación hay que elegirla (antes venía marcada en 1)
