@@ -6,6 +6,7 @@
 //   · la ficha de dos clientes (texto y estado), como entrenador y dietista, en móvil y ordenador;
 //   · guardar el seguimiento: lo que se ve y lo que se guarda (también en modo servidor y con foto);
 //   · editar el plan como entrenador y como dietista (guardar, sin cambios, plan del otro);
+//   · enviar mensajes en el chat como cliente y como profesional (vacío, normal y respondiendo a otro);
 //   · las 62 capturas de pantallas.cjs, píxel a píxel.
 // Un PR de saneamiento no debe cambiar nada; si algo cambia, lo dice (y la persona decide si es lo esperado).
 // Uso: node comparar.cjs <carpeta de la app de antes> <carpeta de la app nueva>
@@ -177,6 +178,31 @@ async function recorridos(b, url) {
       out.push(`editar ${papel} ${nom} → ` + await estado());
     }
     out.push(`errores editar ${papel} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
+  // enviar mensajes en el chat (cliente y profesional, también respondiendo a un mensaje)
+  for (const rol of ['cliente', 'pro']) {
+    const { ctx, pg, errs } = await abrir(b, url, MOVIL, rol);
+    await pg.evaluate((rol) => { if (rol === 'pro') { goToCliente('cliA'); abrirVistaCliente('chat'); } else goTo('chat'); }, rol);
+    await pg.waitForTimeout(300);
+    const estado = () => pg.evaluate(() => {
+      const burbujas = Array.from(document.querySelectorAll('#chatList .bubble')).map(b => b.className.replace(/\s+/g, '.') + ':' + b.innerText.replace(/\s+/g, ' ').trim().slice(0, 60) + (b.querySelector('.rp-q') ? '[cita]' : ''));
+      const quita = (t) => (t || '').replace(/"(ts|t|creado|fecha|id|hora|cuando)":("[^"]*"|\d+)/g, '').length;
+      const avisos = Object.keys(localStorage).filter(x => /aviso/i.test(x)).map(x => x + ':' + quita(localStorage.getItem(x))).join(',');
+      const k = clienteActual, d = clientesData[k] || {};
+      return ['burbujas=' + JSON.stringify(burbujas.slice(-3)), 'n=' + burbujas.length, 'input=' + JSON.stringify(document.getElementById('chatInput').value), 'cita=' + (typeof cmReply !== 'undefined' && cmReply ? 'sí' : 'no'), 'sinLeer=' + JSON.stringify(d.sinLeer || d.chatSinLeer || null), 'avisos=' + avisos, 'datos=' + quita(localStorage.getItem(DB_KEY))].join(' | ');
+    });
+    const pasos = [
+      ['vacío', () => { document.getElementById('chatInput').value = '   '; sendMsg(); }],
+      ['mensaje', () => { document.getElementById('chatInput').value = 'Hola, ¿qué tal? 💪'; sendMsg(); }],
+      ['respondiendo', () => { const bs = document.querySelectorAll('#chatList .bubble'); if (bs.length && typeof cmResponder === 'function') cmResponder(bs[0]); document.getElementById('chatInput').value = 'Respondo a esto'; sendMsg(); }],
+    ];
+    for (const [nom, fn] of pasos) {
+      await pg.evaluate('(' + fn.toString() + ')()').catch(e => out.push('EXC ' + e.message));
+      await pg.waitForTimeout(400);
+      out.push(`chat ${rol} ${nom} → ` + await estado());
+    }
+    out.push(`errores chat ${rol} → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
   // guardar el seguimiento (como cliente)

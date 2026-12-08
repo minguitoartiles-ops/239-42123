@@ -624,25 +624,24 @@ if (svActivo()) {
   })(puGaleria);
 
   /* enviar un mensaje de texto */
-  sendMsg = (function(orig){
-    return function(){
-      if (!svChSesion()) return orig.apply(this, arguments);
-      const input = document.getElementById('chatInput'), k = clienteActual;
-      const texto = ((input && input.value) || '').trim();
-      if (!texto || !k) return;
-      if (texto.length > 4000) { toast('El mensaje es demasiado largo (máximo 4000 caracteres)'); return; }
-      const rp = typeof cmReply !== 'undefined' ? cmReply : null;
-      const p = { texto: texto };
-      if (rp && rp.mid && SV_CH_UUID.test(rp.mid)) p.citaDe = rp.mid;
-      if (!svChEncolar(k, p)) return;
-      input.value = '';
-      if (rp) { cmReply = null; try { cmPintarReply(); } catch(e){} }
-      try { cerrarEmojis(); } catch(e){}
-      try { actualizarComposer(); } catch(e){}
-      try { clearTimeout(puBorrT); puBorrGuardar(''); } catch(e){}     // sin borrador que vuelva a salir
-      const l = document.getElementById('chatList'); if (l) l.scrollTop = l.scrollHeight;
-    };
-  })(sendMsg);
+  fsdAntes('sendMsg', function(){
+    if (!svChSesion()) return;                                     // sin servidor: sigue el envío de siempre
+    const input = document.getElementById('chatInput'), k = clienteActual;
+    const texto = ((input && input.value) || '').trim();
+    if (!texto || !k) return false;
+    if (texto.length > 4000) { toast('El mensaje es demasiado largo (máximo 4000 caracteres)'); return false; }
+    const rp = typeof cmReply !== 'undefined' ? cmReply : null;
+    const p = { texto: texto };
+    if (rp && rp.mid && SV_CH_UUID.test(rp.mid)) p.citaDe = rp.mid;
+    if (!svChEncolar(k, p)) return false;
+    input.value = '';
+    if (rp) { cmReply = null; try { cmPintarReply(); } catch(e){} }
+    try { cerrarEmojis(); } catch(e){}
+    try { actualizarComposer(); } catch(e){}
+    try { clearTimeout(puBorrT); puBorrGuardar(''); } catch(e){}     // sin borrador que vuelva a salir
+    const l = document.getElementById('chatList'); if (l) l.scrollTop = l.scrollHeight;
+    return false;                                                  // con servidor, el envío va por la cola y no por el de siempre
+  });
 
   /* reenviar a otro chat (solo profesionales) */
   cmEnviarA = (function(orig){
