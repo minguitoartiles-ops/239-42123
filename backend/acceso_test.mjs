@@ -186,7 +186,10 @@ test('Planes desde el servidor', async (t) => {
   await crearAuth(sbC).entrarCliente(`lucia-${s}@prueba.local`, CLAVE);
   const pD = crearPlanes(sbD), pF = crearPlanes(sbF), pC = crearPlanes(sbC);
   t.after(() => { for (const x of [sbD, sbF, sbC]) x.realtime.disconnect(); });   // que no quede nada abierto al terminar
-  const id = alta.id, semana = '2026-W45', desde = '2026-W40';
+  // 8/12 · semanas relativas a hoy: el cliente solo puede apuntar en semanas cercanas (límite contra el abuso)
+  const semISO = (dias) => { const t = new Date(Date.now() + dias * 864e5); t.setUTCHours(0, 0, 0, 0); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    const y = t.getUTCFullYear(); return y + '-W' + String(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, '0'); };
+  const id = alta.id, semana = semISO(0), anterior = semISO(-7), desde = semISO(-28);
 
   await t.test('Cada profesional guarda la pauta de su área, y solo la suya', async () => {
     await pD.guardarPauta('ent', id, { v: 1, sesiones: [{ id: 's1', titulo: 'Día 1' }] });
@@ -214,7 +217,7 @@ test('Planes desde el servidor', async (t) => {
   });
 
   await t.test('Se trae solo la semana más reciente', async () => {
-    await pC.guardarRegistro('ent', id, '2026-W44', { v: 1, viejo: true });
+    await pC.guardarRegistro('ent', id, anterior, { v: 1, viejo: true });
     const r = await pC.traer([id], desde);
     assert.equal(r[id].ent.semana, semana);
     assert.equal(r[id].ent.registro.viejo, undefined);
