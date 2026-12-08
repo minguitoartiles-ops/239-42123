@@ -42,12 +42,10 @@ function toast(msg){
   toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2800);
 }
 
-/* ---------- bloqueo de guardado durante restauraciones/borrados ---------- */
+/* ---------- bloqueo de guardado durante restauraciones/borrados ----------
+   guardarTodo (ux.js) no guarda mientras esté activo. (8/12 · código muerto 1: aquí había una capa que hacía lo mismo,
+   pero ux.js sustituía guardarTodo entera y esa capa ya no se ejecutaba nunca.) */
 let fsdBloqueoGuardado = false;
-(function(){
-  const orig = guardarTodo;
-  guardarTodo = function(){ if (fsdBloqueoGuardado) return; orig(); };
-})();
 
 /* ---------- diálogo propio (sin confirm/alert del navegador) ---------- */
 let dlgAccion = null;

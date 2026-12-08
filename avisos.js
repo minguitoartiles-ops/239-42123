@@ -171,11 +171,11 @@ function abrirAviso(dest, id){
   }
 }
 /* sustituye las campanas antiguas (la del profesional abría siempre una ficha fija) */
-abrirNotis = function(){ pintarListas(); document.getElementById('notiPop').classList.add('show'); };
-cerrarNotis = function(){ document.getElementById('notiPop').classList.remove('show'); pintarCampanas(); };
-abrirNotisCoach = function(){ pintarListas(); document.getElementById('notiPopCoach').classList.add('show'); };
-cerrarNotisCoach = function(){ document.getElementById('notiPopCoach').classList.remove('show'); pintarCampanas(); };
-pintarNotisCoach = function(){ pintarCampanas(); };
+function abrirNotis(){ pintarListas(); document.getElementById('notiPop').classList.add('show'); }
+function cerrarNotis(){ document.getElementById('notiPop').classList.remove('show'); pintarCampanas(); }
+function abrirNotisCoach(){ pintarListas(); document.getElementById('notiPopCoach').classList.add('show'); }
+function cerrarNotisCoach(){ document.getElementById('notiPopCoach').classList.remove('show'); pintarCampanas(); }
+function pintarNotisCoach(){ pintarCampanas(); }
 
 /* =========================================================
    CUÁNDO SE AVISA

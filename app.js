@@ -52,12 +52,6 @@ function goTo(name,sinHist){
   if(name==='chat') syncChatPerspective();
   pintarAtras();
 }
-function pintarAtras(){
-  const hay=navHist.length>0;
-  Array.prototype.forEach.call(document.querySelectorAll('.view-back'),function(b){
-    b.style.visibility=hay?'visible':'hidden';
-  });
-}
 function volverAtras(){
   const prev=navHist.pop();
   goTo(prev||'hoy',true);
@@ -97,44 +91,6 @@ function recalcEntreno(){
     else if(!ton) nota.textContent='Entrena los días que mejor te vengan. Registra los pesos para ver tu tonelaje.';
     else nota.textContent=(cards.length-hechas.length)===1?'Te queda 1 sesión esta semana.':'Te quedan '+(cards.length-hechas.length)+' sesiones esta semana.';
   }
-}
-function onPautaChange(inp){
-  const item=inp.closest('.ex-item');
-  if(!item) return;
-  const campos=item.querySelectorAll('.rx-field');
-  const nser=Math.max(1,Math.min(12,parseInt(campos[0].value)||1));
-  const nrep=Math.max(0,parseInt(campos[1].value)||0);
-  const cont=item.querySelector('.ex-series-inputs');
-  if(!cont) return;
-  const filas=Array.prototype.slice.call(cont.querySelectorAll('.serie-in'));
-  const prev=filas.length?(filas[0].querySelector('input').dataset.prev||'0'):'0';
-  while(filas.length>nser){ cont.removeChild(filas.pop()); }
-  for(let k=filas.length;k<nser;k++){
-    const l=document.createElement('label');
-    l.className='serie-in';
-    l.innerHTML='<span>S'+(k+1)+'</span><input type="text" inputmode="decimal" placeholder="—" data-reps="'+nrep+'" data-prev="'+prev+'" oninput="onSerieInput(this)">';
-    cont.appendChild(l);
-    filas.push(l);
-  }
-  filas.forEach(function(l,k){
-    l.querySelector('span').textContent='S'+(k+1);
-    l.querySelector('input').dataset.reps=nrep;
-  });
-  recalcTonelaje(); recalcEntreno(); recalcCumplimiento(); recalcProgreso();
-}
-function onSerieInput(inp){
-  const item=inp.closest('.ex-item');
-  const tro=item.querySelector('.ex-trophy');
-  let mejor=false;
-  Array.prototype.forEach.call(item.querySelectorAll('.serie-in input'),function(x){
-    const v=parseFloat(x.value), p=parseFloat(x.dataset.prev);
-    if(!isNaN(v)&&!isNaN(p)&&v>p) mejor=true;
-  });
-  if(tro) tro.style.display=mejor?'inline':'none';
-  recalcTonelaje();
-  recalcEntreno();
-  recalcCumplimiento();
-  recalcProgreso();
 }
 function tonelajeDe(scope){
   let t=0;
@@ -252,25 +208,6 @@ function sincronizarInputs(cont){
     i.setAttribute('value', i.value);
   });
 }
-function guardarChat(){
-  if(!clienteActual) return;
-  const l=document.getElementById('chatList');
-  if(!l) return;
-  PLANES[clienteActual]=PLANES[clienteActual]||{ent:'',nut:''};
-  PLANES[clienteActual].chat=l.innerHTML;
-}
-function guardarTodo(){
-  try{
-    sincronizarInputs(contEnt());
-    sincronizarInputs(contNut());
-    guardarPlan();
-    guardarChat();
-    localStorage.setItem(DB_KEY, JSON.stringify({
-      v:1, clientes:clientesData, seg:SEGUIMIENTOS, planes:PLANES,
-      notis:notisCoach, sesion:(window.fsdSesionCliente&&clienteActual)?{cliente:clienteActual,tipo:'cliente'}:null
-    }));
-  }catch(e){}
-}
 function programarGuardado(){
   if(guardadoPend) clearTimeout(guardadoPend);
   guardadoPend=setTimeout(guardarTodo,400);
@@ -299,10 +236,6 @@ function cerrarSesionCliente(){
   document.getElementById('accessCode').value='';
   document.getElementById('loginError').textContent='';
   showScreen('view-splash');
-}
-function guardarPlan(){
-  if(!clienteActual) return;
-  PLANES[clienteActual]={ent:contEnt().innerHTML, nut:contNut().innerHTML};
 }
 function limpiarEditables(cont){
   Array.prototype.forEach.call(cont.querySelectorAll('.chip-x, .chip-add'),function(x){ x.remove(); });
@@ -356,11 +289,6 @@ function removeSesion(ev,el){
   renumerarSesiones();
   if(!contEnt().querySelectorAll('.sesion-card').length) contEnt().innerHTML=VACIO_ENT;
   recalcEntreno(); recalcTonelaje(); recalcCumplimiento(); recalcProgreso(); guardarTodo();
-}
-function renumerarSesiones(){
-  Array.prototype.forEach.call(contEnt().querySelectorAll('.sesion-card'),function(s,k){
-    s.querySelector('.sesion-num').textContent='Sesión '+(k+1);
-  });
 }
 function tituloSesionClick(ev){ if(coachEditing) ev.stopPropagation(); }
 function tituloSesionBlur(el){ if(!el.textContent.trim()) el.textContent='Nueva sesión'; guardarPlan(); }
@@ -944,24 +872,6 @@ function descEditada(el){
   el.dataset.propia='1';
   el.classList.add('propia');
 }
-function descBlur(el){
-  const t=el.textContent.replace(/\s+/g,' ').trim();
-  if(!t){ restaurarDesc(el.nextElementSibling); }
-}
-function restaurarDesc(btn){
-  const item=btn.closest('.ex-item');
-  if(!item) return;
-  const d=item.querySelector('.ex-desc');
-  const nom=item.querySelector('.ex-name-cell');
-  if(!d||!nom) return;
-  d.textContent=descDe(chipName(nom))||'Sin descripción.';
-  delete d.dataset.propia;
-  d.classList.remove('propia');
-}
-function descDe(nombre){
-  const f=EX_CATALOG.filter(function(x){ return norm(x.n)===norm(nombre); })[0];
-  return f&&f.d?f.d:'';
-}
 function pickExercise(el){
   if(!pickerTarget && addEjBtn){
     const nom=el.dataset.name, mus=el.dataset.mus;
@@ -1035,11 +945,6 @@ function renderHoy(){
     else if(faltan===1){ main.textContent='Mañana lunes te toca'; cta.textContent='Ver'; }
     else { main.textContent='En '+faltan+' días · el lunes'; cta.textContent='Ver'; }
   }
-}
-function abrirNotis(){ document.getElementById('notiPop').classList.add('show'); }
-function cerrarNotis(){
-  document.getElementById('notiPop').classList.remove('show');
-  document.getElementById('bellBadge').classList.add('hide');
 }
 const ESCALAS={
  agujetas:{1:'No has tenido nada de agujetas.',
@@ -1117,30 +1022,6 @@ function notificarCoach(datos){
     pintarSeguimientos();
   }
 }
-function pintarNotisCoach(){
-  const b=document.getElementById('coachBellBadge');
-  const list=document.getElementById('notiListCoach');
-  if(!b||!list) return;
-  const sinLeer=notisCoach.filter(function(n){ return !n.leida; }).length;
-  b.textContent=sinLeer;
-  b.classList.toggle('hide',sinLeer===0);
-  if(!notisCoach.length){
-    list.innerHTML='<div class="picker-empty">No hay notificaciones nuevas.</div>';
-    return;
-  }
-  list.innerHTML=notisCoach.map(function(n){
-    return '<div class="noti-item" onclick="cerrarNotisCoach();goToCliente(\'marta\');goToSeguimientos()">'
-      +'<div class="noti-ico">📋</div><div class="noti-txt"><b>'+n.cliente+' ha enviado su seguimiento</b>'
-      +'<span>Entreno '+n.entreno+'/10 · Nutrición '+n.nutri+'/10 · Motivación '+n.motiv+'/5 · '+n.peso+'</span>'
-      +'<span class="noti-when">'+n.cuando+'</span></div></div>';
-  }).join('');
-}
-function abrirNotisCoach(){ pintarNotisCoach(); document.getElementById('notiPopCoach').classList.add('show'); }
-function cerrarNotisCoach(){
-  document.getElementById('notiPopCoach').classList.remove('show');
-  notisCoach.forEach(function(n){ n.leida=true; });
-  pintarNotisCoach();
-}
 let vmTarget=null;
 function ytId(u){
   const m=String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
@@ -1160,16 +1041,6 @@ function pintarVideo(item){
   if(!a) return;
   if(item.dataset.video){ a.href=item.dataset.video; a.classList.add('on'); }
   else { a.removeAttribute('href'); a.classList.remove('on'); }
-}
-function guardarVideo(){
-  if(!vmTarget) return;
-  const u=document.getElementById('vmUrl').value.trim();
-  const err=document.getElementById('vmError');
-  if(!u){ err.textContent='Pega un enlace o pulsa Quitar.'; return; }
-  if(!ytId(u)){ err.textContent='Ese enlace no parece de YouTube.'; return; }
-  vmTarget.dataset.video=u;
-  pintarVideo(vmTarget);
-  cerrarVideoModal();
 }
 function quitarVideo(){
   if(!vmTarget) return;
@@ -1406,17 +1277,6 @@ function pintarAdherencias(){
 
 const SEGUIMIENTOS={};
 let clienteActual=null;
-function tarjetaSeguimiento(r){
-  return '<div class="segui-card">'
-    +'<div class="segui-head"><span class="segui-week">'+r.s+'</span><span class="segui-peso">'+r.peso+'</span></div>'
-    +'<div class="segui-stats">'
-    +'<div><span class="segui-lbl">Entreno</span><span class="segui-val">'+r.e+'/10</span></div>'
-    +'<div><span class="segui-lbl">Nutrición</span><span class="segui-val">'+r.n+'/10</span></div>'
-    +'<div><span class="segui-lbl">Motivación</span><span class="segui-val">'+r.m+'/5</span></div>'
-    +'<div><span class="segui-lbl">Estrés</span><span class="segui-val">'+r.x+'/10</span></div></div>'
-    +'<div class="segui-note"><b>Progreso — </b>'+r.prog+'</div>'
-    +'<div class="segui-note"><b>Obstáculos — </b>'+r.obs+'</div></div>';
-}
 function goToSeguimientos(){
   const d=clientesData[clienteActual];
   document.getElementById('seguiNombre').textContent=d?d.nombre:'Cliente';
@@ -1630,22 +1490,6 @@ function meterEnChat(b){
   list.appendChild(b);
   list.scrollTop=list.scrollHeight;
 }
-function subirImagen(input){
-  const f=input.files&&input.files[0];
-  if(!f) return;
-  const r=new FileReader();
-  r.onload=function(){
-    const b=burbujaNueva();
-    b.classList.add('media');
-    const img=document.createElement('img');
-    img.src=r.result;
-    img.alt='Imagen enviada';
-    b.appendChild(img);
-    meterEnChat(b);
-  };
-  r.readAsDataURL(f);
-  input.value='';
-}
 function ondas(n){
   let h='<span class="wave">';
   for(let i=0;i<n;i++){ h+='<i style="height:'+(5+Math.round(Math.abs(Math.sin(i*1.7))*15))+'px"></i>'; }
@@ -1665,73 +1509,11 @@ function addAudioBubble(src,segs){
   b.appendChild(wrap);
   meterEnChat(b);
 }
-function reproducirAudio(btn){
-  const a=btn.parentElement.querySelector('audio');
-  if(!a){ btn.textContent='▶'; return; }
-  if(a.paused){ a.play(); btn.textContent='❚❚'; a.onended=function(){ btn.textContent='▶'; }; }
-  else { a.pause(); btn.textContent='▶'; }
-}
 let mediaRec=null, recChunks=[], recInt=null, recSegs=0;
 function recUI(on){
   document.getElementById('recLive').classList.toggle('on',on);
   document.getElementById('micBtn').classList.toggle('rec',on);
   document.getElementById('chatInput').style.display=on?'none':'';
-}
-function toggleMic(){
-  if(mediaRec && mediaRec.state==='recording'){ mediaRec.stop(); return; }
-  if(recInt){ clearInterval(recInt); recInt=null; recUI(false); addAudioBubble(null,recSegs); return; }
-  recSegs=0;
-  document.getElementById('recTime').textContent='0:00';
-  const arranca=function(){
-    recUI(true);
-    recInt=setInterval(function(){ recSegs++; document.getElementById('recTime').textContent=fmtDur(recSegs); },1000);
-  };
-  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder){
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-      mediaRec=new MediaRecorder(stream);
-      recChunks=[];
-      mediaRec.ondataavailable=function(e){ recChunks.push(e.data); };
-      mediaRec.onstop=function(){
-        clearInterval(recInt); recInt=null; recUI(false);
-        stream.getTracks().forEach(function(t){ t.stop(); });
-        addAudioBubble(URL.createObjectURL(new Blob(recChunks,{type:'audio/webm'})),recSegs);
-        mediaRec=null;
-      };
-      mediaRec.start(); arranca();
-    }).catch(function(){ arranca(); });
-  } else { arranca(); }
-}
-function sendMsg(){
-  const input=document.getElementById('chatInput');
-  const text=input.value.trim();
-  if(!text)return;
-  const coach=isCoachView();
-  const list=document.getElementById('chatList');
-  const b=document.createElement('div');
-  b.className='bubble '+(coach?'in':'out');
-  if(coach){
-    const s=document.createElement('div');
-    s.className='sender';
-    s.textContent=coachActivo?coachActivo.u:'Fátima';
-    b.appendChild(s);
-  }
-  b.appendChild(document.createTextNode(text));
-  list.appendChild(b);
-  input.value='';
-  list.scrollTop=list.scrollHeight;
-  setTimeout(function(){
-    const r=document.createElement('div');
-    r.className='bubble '+(coach?'out':'in');
-    if(!coach){
-      const s=document.createElement('div');
-      s.className='sender';
-      s.textContent='Fátima';
-      r.appendChild(s);
-    }
-    r.appendChild(document.createTextNode(coach?'¡Perfecto, lo tengo en cuenta! 💪':'Recibido, le echo un ojo y te digo algo en un rato 💪'));
-    list.appendChild(r);
-    list.scrollTop=list.scrollHeight;
-  },900);
 }
 document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 (function(){
