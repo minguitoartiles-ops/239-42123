@@ -131,27 +131,6 @@ function ilInfo(nombre){
   const lista = (typeof EX_CATALOG !== 'undefined' ? EX_CATALOG : []);
   return lista.filter(function(x){ return x && x.n && norm(x.n) === k; })[0] || null;
 }
-function ilPatron(nombre, musculo, material){
-  const n = norm(nombre || '').toLowerCase();
-  for (let i = 0; i < IL_REGLAS.length; i++) if (IL_REGLAS[i][0].test(n)) {
-    let p = IL_REGLAS[i][1];
-    if (p === 'remo' && /polea|m[aá]quina|cable/.test(material || '')) p = 'remo_polea';
-    if (p === 'press_banca' && norm(musculo || '') === 'hombro') p = 'press_hombro';
-    return p;
-  }
-  return IL_POR_MUSCULO[norm(musculo || '')] || 'sentadilla';
-}
-function ilMaterial(nombre, material){
-  const t = norm((material || '') + ' ' + (nombre || '')).toLowerCase();
-  if (/multipower|smith/.test(t)) return 'multipower';
-  if (/kettlebell|pesa rusa/.test(t)) return 'kettlebell';
-  if (/polea|cable|cuerda/.test(t)) return 'polea';
-  if (/banda|goma|el[aá]stic/.test(t)) return 'banda';
-  if (/mancuern/.test(t)) return 'mancuerna';
-  if (/barra|disco|landmine|z\b/.test(t)) return 'barra';
-  if (/m[aá]quina/.test(t)) return 'maquina';
-  return 'corporal';
-}
 /* ---------- dibujo ---------- */
 function ilAnim(attr, a, b, quieto){
   return quieto || a === b ? '' : '<animate attributeName="' + attr + '" values="' + a + ';' + b + ';' + a + '" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>';
@@ -171,32 +150,6 @@ function ilCable(A, B, pto, ancla, quieto, cls){
   const a = A[pto], b = B[pto]; if (!a) return '';
   return '<line x1="' + ancla[0] + '" y1="' + ancla[1] + '" x2="' + a[0] + '" y2="' + a[1] + '" class="' + (cls || 'il-cable') + '">'
     + ilAnim('x2', a[0], b[0], quieto) + ilAnim('y2', a[1], b[1], quieto) + '</line>';
-}
-function ilSvg(patron, material, quieto){
-  const P = IL_PAT[patron] || IL_PAT.sentadilla;
-  const A = P.A, B = ilDe(P.A, P.B || {});
-  let h = P.fondo || '';
-  const manos = P.manos || (P.frente ? ['wL', 'wR'] : ['w']);
-  // material que va detrás del cuerpo (cables, guías)
-  if (material === 'polea' && manos.length) {
-    if (P.anclas) manos.forEach(function(m, i){ h += ilCable(A, B, m, P.anclas[i] || P.anclas[0], quieto); });
-    else manos.forEach(function(m){ h += ilCable(A, B, m, P.ancla || [112, 12], quieto); });
-  }
-  if (material === 'banda' && manos.length) manos.forEach(function(m){ h += ilCable(A, B, m, P.frente ? [m === 'wL' ? 50 : 70, 84] : (A.f || [64, 84]), quieto, 'il-cable il-banda'); });
-  if (material === 'multipower' && manos.length) { const w = A[manos[0]]; h += '<line x1="' + (w[0] + 9) + '" y1="2" x2="' + (w[0] + 9) + '" y2="84" class="il-fondo"/>'; }
-  // cuerpo
-  (P.frente ? IL_FRENTE : IL_CUERPO).concat(P.extra || []).forEach(function(s){ h += ilLinea(A, B, s[0], s[1], 'il-cuerpo', quieto); });
-  if (P.placa) h += ilLinea(A, B, 'q1', 'q2', 'il-placa', quieto);
-  h += ilCirculo(A, B, 'h', 5.6, 'il-cabeza', 0, 0, quieto);
-  if (P.pies) h += ilCirculo(A, B, P.pies, 3.4, 'il-peso', 0, 0, quieto);
-  // material en las manos
-  manos.forEach(function(m){
-    if (material === 'barra' || material === 'multipower') h += ilCirculo(A, B, m, 6.5, 'il-disco', 0, 0, quieto) + ilCirculo(A, B, m, 1.6, 'il-peso', 0, 0, quieto);
-    else if (material === 'mancuerna') h += ilCirculo(A, B, m, 3.8, 'il-peso', 0, 0, quieto);
-    else if (material === 'kettlebell') h += ilCirculo(A, B, m, 4.6, 'il-peso', 0, 5, quieto);
-    else if (material === 'polea' || material === 'banda') h += ilCirculo(A, B, m, 2.4, 'il-peso', 0, 0, quieto);
-  });
-  return '<svg viewBox="0 0 120 90" class="il-svg" role="img" aria-hidden="true" focusable="false">' + h + '</svg>';
 }
 function ilQuieto(){ try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 function ilConsejo(info){
@@ -440,7 +393,7 @@ const IL_REGLAS2 = [
   [/comba|salto|burpee|box jump|skipping/, 'saltos'],
   [/cinta|correr|carrera|sprint|running|caminar|andar|rodaje|intervalos|siit|hiit|escalera|escaladora|nataci|senderismo|trineo|battle/, 'correr']
 ];
-ilPatron = function(nombre, musculo, material){
+window.ilPatron = function(nombre, musculo, material){
   const n = norm(nombre || '').toLowerCase();
   for (let i = 0; i < IL_REGLAS2.length; i++) if (IL_REGLAS2[i][0].test(n)) {
     let p = IL_REGLAS2[i][1];
@@ -454,7 +407,7 @@ ilPatron = function(nombre, musculo, material){
   return IL_POR_MUSCULO[norm(musculo || '')] || 'sentadilla_libre';
 };
 /* dibujo v2: rodillos (pd) y barra vista de frente */
-ilSvg = function(patron, material, quieto){
+window.ilSvg = function(patron, material, quieto){
   const P = IL_PAT[patron] || IL_PAT.sentadilla;
   const A = P.A, B = ilDe(P.A, P.B || {});
   let h = P.fondo || '';
@@ -577,7 +530,7 @@ function ilMatDe(t){
   if (/barra|disco|landmine|pendlay|t-bar|zercher|\bz\b/.test(t)) return 'barra';
   return '';
 }
-ilMaterial = function(nombre, material){ return ilMatDe(nombre) || ilMatDe(material) || 'corporal'; };
+window.ilMaterial = function(nombre, material){ return ilMatDe(nombre) || ilMatDe(material) || 'corporal'; };
 const IL_REGLAS3 = [
   [/press de suelo/, 'press_suelo'],
   [/press (en m[aá]quina|convergente)|chest press/, 'press_pecho_maquina'],

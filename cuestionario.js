@@ -18,8 +18,8 @@ const OB_TOUR = [
   { tab: 'chat', id: 'tab-chat', e: '💬', t: 'Chat', sub: 'Domingo y Fátima, en la misma conversación', l: ['Pregunta tus dudas, manda fotos o notas de voz cuando lo necesites.', 'Si algo del plan no te encaja, cuéntalo aquí.'] },
   { tab: 'ajustes', id: 'tab-ajustes', e: '⚙️', t: 'Ajustes', sub: 'Tu perfil y tu cuenta', l: ['Tus datos, tus alergias, las notificaciones y la privacidad.', 'Desde aquí también cierras sesión.'] }
 ];
-obPasos = function(){ return OB_TOUR; };
-obAbrir = function(){
+window.obPasos = function(){ return OB_TOUR; };
+window.obAbrir = function(){
   obCerrar(); obPaso = 0;
   const o = document.createElement('div'); o.id = 'obBienvenida'; o.className = 'ob-capa ob-tour';
   o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'obTit');
@@ -33,7 +33,7 @@ obAbrir = function(){
   });
   obPintar();
 };
-obPintar = function(){
+window.obPintar = function(){
   const o = document.getElementById('obBienvenida'); if (!o) return;
   const p = OB_TOUR[obPaso], n = OB_TOUR.length, ult = obPaso === n - 1;
   try { goTo(p.tab, true); } catch(e){}
@@ -64,7 +64,7 @@ function obFoco(id){
   if (card) card.style.bottom = Math.max(16, window.innerHeight - r.top + 14) + 'px';
 }
 window.addEventListener('resize', function(){ if (document.getElementById('obBienvenida')) obFoco(OB_TOUR[obPaso].id); });
-obTerminar = function(){
+window.obTerminar = function(){
   const d = clientesData[clienteActual]; if (d) { d.bienvenida = new Date().toISOString(); try { guardarTodo(); } catch(e){} }
   obCerrar();
   try { goTo('hoy', true); } catch(e){}

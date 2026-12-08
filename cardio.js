@@ -85,13 +85,6 @@ function cdPreset(btn, i){
   it.dataset.cdTrab = p.trab; it.dataset.cdDesc = p.desc; it.dataset.cdRondas = p.rondas; it.dataset.cdInt = p.int;
   cdSync();
 }
-function cdHecho(btn){
-  const it = btn.closest('.ex-item'); if (!it) return;
-  if (it.dataset.cdOk === '1') delete it.dataset.cdOk; else it.dataset.cdOk = '1';
-  cdSync();
-  try { guardarPlan(); guardarTodo(); } catch(e){}
-  try { exBarraEntreno(); } catch(e){}
-}
 function cdCampo(it, k, lbl, ph, num){
   return '<label class="cd-f"><span>' + lbl + '</span><input type="' + (num ? 'number' : 'text') + '"' + (num ? ' inputmode="numeric" min="0"' : '') + ' data-cd="' + k + '" value="' + esc(it.dataset[k] || '') + '" placeholder="' + ph + '"></label>';
 }
@@ -235,7 +228,7 @@ function cdDesmarcar(btn){
   it.classList.remove('cd-abierto'); cdApuntar(it, false); cdSync(); try { exBarraEntreno(); } catch(e){}
   try { guardarPlan(); guardarTodo(); } catch(e){}
 }
-cdHecho = function(btn){ cdAbrirReg(btn); };
+window.cdHecho = function(btn){ cdAbrirReg(btn); };
 /* semana nueva: el cardio vuelve a quedar sin marcar y sin lo apuntado */
 mjCambioDeSemana = (function(orig){
   return function(k){

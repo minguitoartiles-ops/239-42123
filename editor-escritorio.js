@@ -11,7 +11,7 @@
    4 · Días en columnas solo si caben; si no, pasan a la fila de abajo (nada queda cortado).
    Lo que se añade aquí es solo de pantalla: no se guarda en el plan.
    ========================================================= */
-ruCompactaPref = function(){ return true; };          // una sola vista: la nueva
+window.ruCompactaPref = function(){ return true; };          // una sola vista: la nueva
 function edOn(){ return document.documentElement.classList.contains('ru-compacto'); }
 const ED_FALSO = { stopPropagation: function(){}, preventDefault: function(){} };
 

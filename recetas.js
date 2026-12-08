@@ -25,7 +25,6 @@ function rcEnviadas(){ return rcDatos().lista.filter(function(r){ return r.envia
 function rcDestacada(){ const r = rcEnviadas()[0]; return r && (Date.now() - new Date(r.enviada).getTime()) < RC_DESTACADA_DIAS * 864e5 ? r : null; }
 
 /* ---------- números de una receta ---------- */
-function rcIngInfo(n){ return foodInfo(n); }
 function rcTotales(r, factor){
   const t = { p: 0, c: 0, f: 0, kcal: 0, sinDatos: [] };
   (r.ing || []).forEach(function(i){
@@ -431,7 +430,7 @@ const RC_BASICOS = [
   ['Edulcorante (eritritol)', 0, 0, 0], ['Leche condensada', 7.9, 54.4, 8.7]
 ].map(function(x){ return { n: x[0], p: x[1], c: x[2], f: x[3], g: nuGrupoPorMacros(x[1], x[2], x[3]), basico: true, ref: 'BEDCA/USDA' }; });
 function rcBasico(n){ const k = norm(String(n || '').trim()); return RC_BASICOS.filter(function(o){ return norm(o.n) === k; })[0] || null; }
-rcIngInfo = function(n){ return foodInfo(n) || rcBasico(n); };
+window.rcIngInfo = function(n){ return foodInfo(n) || rcBasico(n); };
 NU_ALERGENOS.push(
   [/harina de trigo/i, ['gluten', 'celiaquia', 'sgnc']],
   [/harina de avena/i, ['gluten']],

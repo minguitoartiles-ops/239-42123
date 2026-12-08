@@ -221,7 +221,7 @@ function prSiguienteNumero(anio){
   return 'F' + anio + '-' + ('000' + (max + 1)).slice(-4);
 }
 /* lista de pagos del cliente, cada uno con su factura (sustituye al diálogo de solo texto) */
-verPagos = function(){
+window.verPagos = function(){
   const k = clienteActual, d = clientesData[k], t = d && d.tarifa;
   const lista = (t && t.pagos || []).map(function(p, i){ return { p: p, i: i }; }).reverse();
   const o = mjHoja('prPagos');
