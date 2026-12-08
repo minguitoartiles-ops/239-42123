@@ -50,15 +50,7 @@ document.addEventListener('input', function(e){
   const limpio = x.value.replace(/[^0-9.,]/g, '').replace(/([.,].*)[.,]/g, '$1');
   if (limpio !== x.value) x.value = limpio;
 }, true);
-tonelajeDe = function(scope){
-  let t = 0;
-  Array.prototype.forEach.call(scope.querySelectorAll('.serie-in input'), function(x){
-    const v = mjNum(x.value), r = mjNum(x.dataset.reps) || 0;
-    if (v != null && v > 0) t += v * r;
-  });
-  return t;
-};
-onSerieInput = function(inp){
+function onSerieInput(inp){
   const item = inp.closest('.ex-item');
   const tro = item && item.querySelector('.ex-trophy');
   let mejor = false;
@@ -68,7 +60,7 @@ onSerieInput = function(inp){
   });
   if (tro) tro.style.display = mejor ? 'inline' : 'none';
   recalcTonelaje(); recalcEntreno(); recalcCumplimiento(); recalcProgreso();
-};
+}
 /* B7 · Tonelaje: solo se compara si hay pesos de la semana anterior */
 recalcTonelaje = function(){
   const v = document.getElementById('tonelajeValue'), d = document.getElementById('tonelajeDelta');

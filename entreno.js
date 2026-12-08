@@ -43,7 +43,7 @@ function enRenumerar(){
     const n = s.querySelector('.sesion-num'); if (n) n.textContent = 'Día ' + (k + 1);
   });
 }
-renumerarSesiones = function(){ enRenumerar(); };
+function renumerarSesiones(){ enRenumerar(); }
 addSesion = (function(orig){
   return function(){
     orig();
@@ -137,7 +137,7 @@ function enSyncSeries(it){
 }
 function enTodoSync(){ Array.prototype.forEach.call(contEnt().querySelectorAll('.ex-item'), enSyncSeries); enLeyendaRir(); }
 /* cambiar el número de series, o las reps/RIR de la cabecera («igual en todas») */
-onPautaChange = function(inp){
+function onPautaChange(inp){
   const it = inp.closest('.ex-item'); if (!it) return;
   const f = it.querySelectorAll('.rx-field');
   const idx = Array.prototype.indexOf.call(f, inp);
@@ -163,7 +163,7 @@ onPautaChange = function(inp){
   enSyncSeries(it);
   recalcTonelaje(); recalcEntreno(); recalcCumplimiento(); recalcProgreso();
   programarGuardado();
-};
+}
 document.addEventListener('input', function(e){
   const t = e.target;
   if (!t.closest) return;

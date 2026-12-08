@@ -80,7 +80,7 @@ function bloqueMedidas(r, prev){
   return '<div class="segui-med">' + celdas.join('') + '</div>'
     + (prev ? '' : '<div class="med-hint">Las flechas aparecerán al comparar con el siguiente seguimiento.</div>');
 }
-tarjetaSeguimiento = function(r, i, lista){
+function tarjetaSeguimiento(r, i, lista){
   const prev = lista ? lista[i + 1] : null;
   return '<div class="segui-card">'
     + '<div class="segui-head"><span class="segui-week">' + esc(r.s) + '</span><span class="segui-peso">' + esc(r.peso || '—') + '</span></div>'
@@ -93,7 +93,7 @@ tarjetaSeguimiento = function(r, i, lista){
     + (r.prog ? '<div class="segui-note"><b>Progreso — </b>' + esc(r.prog) + '</div>' : '')
     + (r.obs ? '<div class="segui-note"><b>Obstáculos — </b>' + esc(r.obs) + '</div>' : '')
     + '</div>';
-};
+}
 function pintarHistorialCliente(){
   const cont = document.getElementById('historialSegui');
   if (!cont) return;
@@ -123,7 +123,7 @@ function pintarCambiosCuerpo(){
 /* =========================================================
    CHAT: sin respuestas simuladas, guardado real y emojis
    ========================================================= */
-sendMsg = function(){
+function sendMsg(){
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if (!text) return;
@@ -146,7 +146,7 @@ sendMsg = function(){
   cerrarEmojis();
   programarGuardado();
   pintarChatHero();
-};
+}
 
 const EMOJIS = ['😀','😂','😊','😍','🤩','😅','😉','🙂','🙌','👏','💪','🔥','✅','👍','👌','🙏',
                 '❤️','💙','😴','😓','😩','🤔','😬','🥵','🏋️','🏃','🚴','🧘','🥗','🍎','🍌','🥑',
@@ -304,13 +304,13 @@ document.addEventListener('animationend', function(e){
 });
 
 /* «Volver» solo en pantallas secundarias; las pestañas principales no lo llevan */
-pintarAtras = function(){
+function pintarAtras(){
   const mostrar = navHist.length > 0 && (tabs.indexOf(vistaActual) === -1 || vistaActual === 'ajustes');   // Ajustes (desde el Perfil) también lleva «Volver»
   Array.prototype.forEach.call(document.querySelectorAll('.view-back'), function(b){
     b.style.display = mostrar ? '' : 'none';
     b.style.visibility = 'visible';
   });
-};
+}
 
 (function(){
   fsdAntes('goTo', function(){ fsdLlamada().uxAntes = vistaActual; });
@@ -346,23 +346,6 @@ pintarAtras();
 /* =========================================================
    v0.41 · Panel del coach con los clientes reales
    ========================================================= */
-function pintarListaClientes(){
-  const cont = document.getElementById('listaClientes');
-  if (!cont) return;
-  const claves = Object.keys(clientesData);
-  cont.innerHTML = claves.map(function(k){
-    const d = clientesData[k];
-    const segs = SEGUIMIENTOS[k] || [];
-    const ult = segs[0];
-    const sub = 'Semana ' + esc(d.semana || '—') + ' · ' + (ult && ult.fecha ? 'último seguimiento ' + fechaCorta(ult.fecha) : 'sin seguimientos todavía');
-    const flag = segs.length ? '' : '<span class="adh-badge new">Nuevo</span>';
-    return '<div class="cliente-card" onclick="goToCliente(\'' + k + '\')">'
-      + '<div class="avatar"></div>'
-      + '<div class="cliente-info"><div class="cliente-name">' + esc(d.nombre) + '</div>'
-      + '<div class="cliente-sub">' + sub + '</div></div>'
-      + '<div class="cliente-flags">' + flag + '</div></div>';
-  }).join('');
-}
 function revisionesSemana(){
   const desde = Date.now() - 7 * 86400000;
   let n = 0;
@@ -642,7 +625,7 @@ function datoCliente(lista, clave){
   if (prev != null) { const d = v - prev; f = Math.abs(d) < 0.05 ? '=' : (d > 0 ? '↑' : '↓'); }
   return { v: v, f: f };
 }
-pintarListaClientes = function(){
+function pintarListaClientes(){
   const cont = document.getElementById('listaClientes');
   if (!cont) return;
   const rol = coachActivo ? coachActivo.rol : null;
@@ -679,7 +662,7 @@ pintarListaClientes = function(){
       +   '<span>💬 ' + msgs + '</span></div>'
       + '</div>';
   }).join('');
-};
+}
 actualizarPanel();
 
 /* =========================================================
@@ -865,15 +848,6 @@ function decorarChat(){
     }
   });
 }
-guardarChat = function(){
-  if (!clienteActual) return;
-  const l = document.getElementById('chatList');
-  if (!l) return;
-  const copia = l.cloneNode(true);
-  Array.prototype.forEach.call(copia.querySelectorAll('.msg-av, .rx-fila'), function(x){ x.remove(); });
-  PLANES[clienteActual] = PLANES[clienteActual] || { ent: '', nut: '' };
-  PLANES[clienteActual].chat = copia.innerHTML;
-};
 /* el avatar del perfil del cliente abre el selector de foto */
 (function(){
   const a = document.querySelector('#view-perfil .avatar.lg');
@@ -890,11 +864,11 @@ window.addEventListener('storage', function(e){ if (e.key === DB_KEY || e.key ==
 pintarAvatares();
 
 /* Corrección: guardar el plan ya no borra la conversación ni otros datos del cliente */
-guardarPlan = function(){
+function guardarPlan(){
   if (!clienteActual) return;
   const prev = PLANES[clienteActual] || {};
   PLANES[clienteActual] = Object.assign({}, prev, { ent: contEnt().innerHTML, nut: contNut().innerHTML });
-};
+}
 
 /* =========================================================
    Compatibilidad Android e iOS
@@ -907,7 +881,7 @@ function esInstalada(){
 
 /* --- Guardado con aviso si la memoria del móvil se llena (antes fallaba en silencio) --- */
 let avisoMemoria = false;
-guardarTodo = function(){
+function guardarTodo(){
   if (fsdBloqueoGuardado) return;
   try { sincronizarInputs(contEnt()); sincronizarInputs(contNut()); guardarPlan(); guardarChat(); } catch(e){}
   try {
@@ -922,7 +896,7 @@ guardarTodo = function(){
       toast('La memoria de la app está llena y no se han guardado los últimos cambios. Descarga una copia en Ajustes y borra fotos o audios antiguos.');
     }
   }
-};
+}
 
 /* --- Fotos del chat: se reducen antes de guardarlas (una foto de móvil podía llenar la memoria) --- */
 function reducirImagen(file, max, calidad, cb){
@@ -943,7 +917,7 @@ function reducirImagen(file, max, calidad, cb){
   im.onerror = function(){ URL.revokeObjectURL(u); cb(''); };
   im.src = u;
 }
-subirImagen = function(input){
+function subirImagen(input){
   const f = input.files && input.files[0];
   input.value = '';
   if (!f) return;
@@ -956,55 +930,14 @@ subirImagen = function(input){
     b.appendChild(img);
     meterEnChat(b);
   });
-};
+}
 /* lo que entra al chat (fotos, audios) se guarda al momento */
 meterEnChat = (function(orig){
   return function(b){ orig(b); decorarChat(); guardarTodo(); pintarChatHero(); };
 })(meterEnChat);
 
-/* --- Notas de voz: formato que entiende cada móvil y guardadas de verdad --- */
-function formatoAudio(){
-  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
-  const opciones = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/aac'];   // iPhone: mp4 · Android: webm
-  for (let i = 0; i < opciones.length; i++) if (MediaRecorder.isTypeSupported(opciones[i])) return opciones[i];
-  return '';
-}
+/* --- Notas de voz: duración máxima (el formato que entiende cada móvil está en formatoAudio, más abajo) --- */
 const MAX_AUDIO_SEG = 120;                 // 5/11 · notas de voz de hasta 2 minutos (decisión de Domingo)
-toggleMic = function(){
-  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
-    toast('Este navegador no permite grabar notas de voz.');
-    return;
-  }
-  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
-    const mt = formatoAudio();
-    try { mediaRec = mt ? new MediaRecorder(stream, { mimeType: mt, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream); }
-    catch(e){ mediaRec = new MediaRecorder(stream); }
-    recChunks = []; recSegs = 0;
-    setTxt('recTime', '0:00');
-    mediaRec.ondataavailable = function(e){ if (e.data && e.data.size) recChunks.push(e.data); };
-    mediaRec.onstop = function(){
-      clearInterval(recInt); recInt = null; recUI(false);
-      stream.getTracks().forEach(function(t){ t.stop(); });
-      const tipo = (mediaRec && mediaRec.mimeType) || mt || 'audio/mp4';
-      const segs = recSegs;
-      mediaRec = null;
-      if (!recChunks.length || segs < 1) return;
-      const fr = new FileReader();
-      fr.onload = function(){ addAudioBubble(fr.result, segs); };
-      fr.readAsDataURL(new Blob(recChunks, { type: tipo }));
-    };
-    mediaRec.start();
-    recUI(true);
-    recInt = setInterval(function(){
-      recSegs++;
-      setTxt('recTime', fmtDur(recSegs));
-      if (recSegs >= MAX_AUDIO_SEG && mediaRec && mediaRec.state === 'recording') mediaRec.stop();
-    }, 1000);
-  }).catch(function(){
-    toast('Sin permiso para el micrófono. Actívalo en los ajustes del móvil para esta app.');
-  });
-};
 
 /* --- Teclado: antes aquí se cambiaba el alto de toda la app y se subía la página arriba en cada fotograma
    de la animación del teclado (iPhone). Iba lento y daba saltos (auditoría iPhone, 8/11/2026). Ahora lo hace,
@@ -1177,7 +1110,7 @@ decorarChat = function(){
   });
   pintarCabeceraChat();
 };
-guardarChat = function(){
+function guardarChat(){
   if (!clienteActual) return;
   const l = document.getElementById('chatList');
   if (!l) return;
@@ -1186,7 +1119,7 @@ guardarChat = function(){
   Array.prototype.forEach.call(copia.querySelectorAll('.bubble'), function(b){ MARCAS_CHAT.forEach(function(c){ b.classList.remove(c); }); });
   PLANES[clienteActual] = PLANES[clienteActual] || { ent: '', nut: '' };
   PLANES[clienteActual].chat = copia.innerHTML;
-};
+}
 /* cabecera del chat del profesional: foto del cliente junto a su nombre */
 function pintarCabeceraChat(){
   const t = document.getElementById('chatTitle');
@@ -1489,10 +1422,10 @@ function bloquearGrabacion(){
   if (navigator.vibrate) { try { navigator.vibrate(20); } catch(e){} }
 }
 /* El botón antiguo (tocar para empezar / parar) ya no se usa; queda por si algo lo llama */
-toggleMic = function(){
+function toggleMic(){
   if (vozG.bloqueada || (mediaRec && mediaRec.state === 'recording')) terminarGrabacion(true);
   else toast('Mantén pulsado el micrófono para grabar.');
-};
+}
 recUI = (function(orig){
   return function(on){
     orig(on);
@@ -1574,14 +1507,14 @@ fsdAntes('guardarSeguimiento', function(){
    tocar para saltar y velocidad x1 · x1,2 · x1,5 · x2
    ========================================================= */
 /* iPhone graba y reproduce mp4; Android (Chrome) se lleva mejor con webm/opus */
-formatoAudio = function(){
+function formatoAudio(){
   if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
   const opciones = esIOS
     ? ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm']
     : ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
   for (let i = 0; i < opciones.length; i++) if (MediaRecorder.isTypeSupported(opciones[i])) return opciones[i];
   return '';
-};
+}
 const VELOCIDADES = [1, 1.2, 1.5, 2];
 let velAudio = 1;
 try { const v = parseFloat(localStorage.getItem('fsd_audio_vel')); if (VELOCIDADES.indexOf(v) > -1) velAudio = v; } catch(e){}
@@ -1666,7 +1599,7 @@ function enlazarAudio(w){
   a.addEventListener('loadedmetadata', function(){ if (!a.currentTime) pintarAvance(w, 0); });
   return a;
 }
-reproducirAudio = function(btn){
+function reproducirAudio(btn){
   const w = btn.closest('.audio-b');
   const a = w && enlazarAudio(w);
   if (!a) { toast('Esta nota de voz no se guardó (se grabó en una versión de prueba).'); return; }
@@ -1675,7 +1608,7 @@ reproducirAudio = function(btn){
   a.playbackRate = velAudio;
   const p = a.play();
   if (p && p.catch) p.catch(function(err){ if (err && err.name !== 'AbortError') errorAudio(a); });
-};
+}
 (function(){
   const list = document.getElementById('chatList');
   if (!list) return;

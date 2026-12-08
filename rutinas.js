@@ -15,9 +15,9 @@ filaEjercicio = (function(orig){
       .replace(/(<div class="ex-desc"[^>]*>)[\s\S]*?(<\/div>)/, '$1$2');
   };
 })(filaEjercicio);
-descDe = function(){ return ''; };
-restaurarDesc = function(btn){ const it = btn && btn.closest('.ex-item'); const d = it && it.querySelector('.ex-desc'); if (d) { d.textContent = ''; delete d.dataset.propia; d.classList.remove('propia'); } };
-descBlur = function(el){ if (!el.textContent.replace(/\s+/g, ' ').trim()) el.textContent = ''; programarGuardado(); };
+function descDe(){ return ''; }
+function restaurarDesc(btn){ const it = btn && btn.closest('.ex-item'); const d = it && it.querySelector('.ex-desc'); if (d) { d.textContent = ''; delete d.dataset.propia; d.classList.remove('propia'); } }
+function descBlur(el){ if (!el.textContent.replace(/\s+/g, ' ').trim()) el.textContent = ''; programarGuardado(); }
 pickExercise = (function(orig){
   return function(el){
     const it = pickerTarget && pickerTarget.closest('.ex-item');
@@ -100,7 +100,7 @@ function ruEmbed(u){
   m = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/); if (m) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
   return null;
 }
-guardarVideo = function(){
+function guardarVideo(){
   if (!vmTarget) return;
   let u = document.getElementById('vmUrl').value.trim();
   const err = document.getElementById('vmError');
@@ -110,7 +110,7 @@ guardarVideo = function(){
   vmTarget.dataset.video = u; vmTarget.setAttribute('data-video', u);
   pintarVideo(vmTarget); cerrarVideoModal(); ruPintar(); programarGuardado();
   toast(ruEmbed(u) ? 'Vídeo añadido: el cliente lo verá dentro de la app' : 'Enlace añadido: al cliente se le abrirá aparte');
-};
+}
 quitarVideo = (function(orig){ return function(){ orig(); ruPintar(); programarGuardado(); }; })(quitarVideo);
 (function(){
   const vm = document.getElementById('videoModal'); if (!vm) return;
