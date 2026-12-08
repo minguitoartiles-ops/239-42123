@@ -27,18 +27,18 @@ insert into public.registro_nutricion (cliente_id, semana, datos) values
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000a1", "role": "authenticated"}';
 set local role authenticated;
 select lives_ok($$ insert into public.registro_nutricion (cliente_id, semana, datos)
-  values ('00000000-0000-0000-0000-0000000000ca', '2026-W45', '{"comidas": {"m1": {"tomada": "1"}}}') $$,
+  values ('00000000-0000-0000-0000-0000000000ca', to_char(current_date, 'IYYY-"W"IW'), '{"comidas": {"m1": {"tomada": "1"}}}') $$,
   'El cliente guarda lo que marca en nutrición');
 select lives_ok($$ insert into public.registro_nutricion (cliente_id, semana, datos)
-  values ('00000000-0000-0000-0000-0000000000ca', '2026-W45', '{"comidas": {}}')
+  values ('00000000-0000-0000-0000-0000000000ca', to_char(current_date, 'IYYY-"W"IW'), '{"comidas": {}}')
   on conflict (cliente_id, semana) do update set datos = excluded.datos $$,
   'Y lo vuelve a guardar en la misma semana (upsert)');
 select lives_ok($$ insert into public.registro_entreno (cliente_id, semana, datos)
-  values ('00000000-0000-0000-0000-0000000000ca', '2026-W45', '{"sesiones": {}}')
+  values ('00000000-0000-0000-0000-0000000000ca', to_char(current_date, 'IYYY-"W"IW'), '{"sesiones": {}}')
   on conflict (cliente_id, semana) do update set datos = excluded.datos $$,
   'También el registro de entreno se guarda con upsert');
 select throws_ok($$ insert into public.registro_nutricion (cliente_id, semana, datos)
-  values ('00000000-0000-0000-0000-0000000000cb', '2026-W45', '{}') $$,
+  values ('00000000-0000-0000-0000-0000000000cb', to_char(current_date, 'IYYY-"W"IW'), '{}') $$,
   '42501', null, 'No puede escribir en el registro de otro cliente');
 select results_eq($$ select cliente_id from public.registro_nutricion $$,
   $$ values ('00000000-0000-0000-0000-0000000000ca'::uuid) $$, 'Solo ve su registro de nutrición');
@@ -58,7 +58,7 @@ reset role;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000e1", "role": "authenticated"}';
 set local role authenticated;
 select throws_ok($$ insert into public.registro_nutricion (cliente_id, semana, datos)
-  values ('00000000-0000-0000-0000-0000000000ce', '2026-W45', '{}') $$,
+  values ('00000000-0000-0000-0000-0000000000ce', to_char(current_date, 'IYYY-"W"IW'), '{}') $$,
   '42501', null, 'En el margen de impago no guarda registros');
 select is_empty($$ select 1 from public.planes_entreno $$, 'En el margen de impago no ve el plan');
 reset role;
@@ -73,7 +73,7 @@ select is_empty($$ update public.planes_nutricion set pauta = '{"comidas": [1]}'
 select results_eq($$ select count(*)::int from public.registro_nutricion $$, $$ values (2) $$,
   'El equipo lee los registros de todos');
 select throws_ok($$ insert into public.registro_nutricion (cliente_id, semana, datos)
-  values ('00000000-0000-0000-0000-0000000000ca', '2026-W46', '{}') $$,
+  values ('00000000-0000-0000-0000-0000000000ca', to_char(current_date + 7, 'IYYY-"W"IW'), '{}') $$,
   '42501', null, 'El equipo no escribe en el registro del cliente');
 select is_empty($$ update public.registro_nutricion set datos = '{}' returning 1 $$,
   'El equipo no cambia lo que ha marcado el cliente');

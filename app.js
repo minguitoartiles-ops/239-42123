@@ -280,7 +280,7 @@ function cargarTodo(){
   try{ d=JSON.parse(localStorage.getItem(DB_KEY)||'null'); }catch(e){ return null; }
   if(!d||!d.clientes) return null;
   Object.keys(d.clientes).forEach(function(k){ clientesData[k]=d.clientes[k]; });
-  Object.keys(d.seg||{}).forEach(function(k){ SEGUIMIENTOS[k]=d.seg[k]; });
+  Object.keys(d.seg||{}).forEach(function(k){ SEGUIMIENTOS[k]=(typeof fsdLimpiarSeg==='function')?fsdLimpiarSeg(d.seg[k]):d.seg[k]; });   // seguridad.js
   Object.keys(d.planes||{}).forEach(function(k){ PLANES[k]=(typeof fsdLimpiarPlan==='function')?fsdLimpiarPlan(d.planes[k]):d.planes[k]; });   // seguridad.js: sin código colado
   Object.keys(clientesData).forEach(function(k){ const c=clientesData[k]; if(c&&c.foto&&typeof fsdFotoSegura==='function'&&!fsdFotoSegura(c.foto)) delete c.foto; });
   notisCoach=d.notis||[];

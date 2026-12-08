@@ -51,6 +51,25 @@ function fsdLimpiarPlan(p){
   ['ent', 'nut', 'chat'].forEach(function(c){ if (typeof p[c] === 'string') p[c] = fsdLimpiarHtml(p[c]); });
   return p;
 }
+/* 8/12 · auditoría de seguridad · los seguimientos guardados en el aparato se limpian al cargarlos, como ya se
+   hacía con los planes: las notas (entreno, nutrición…) sin < > comillas ni &, los pasos y el cardio solo como
+   número y las fotos solo con un identificador normal. Lo que llega del servidor ya venía limpio
+   (servidor-seguimientos.js); así tampoco un dato raro guardado en el móvil puede colar código en una pantalla. */
+const FSD_SEG_NOTAS = ['s', 'peso', 'e', 'n', 'm', 'x', 'agujetas', 'd'];
+function fsdLimpiarSeg(lista){
+  if (!Array.isArray(lista)) return [];
+  return lista.filter(function(r){ return r && typeof r === 'object'; }).map(function(r){
+    FSD_SEG_NOTAS.forEach(function(c){ if (typeof r[c] === 'string' && /[<>"'`&]/.test(r[c])) r[c] = r[c].replace(/[<>"'`&]/g, ''); });
+    ['pasos', 'cardio'].forEach(function(c){
+      if (r[c] == null || r[c] === '') return;
+      const n = typeof r[c] === 'number' ? r[c] : Number(String(r[c]).replace(',', '.'));
+      if (isFinite(n) && Math.abs(n) < 1e7) r[c] = n; else delete r[c];
+    });
+    if (Array.isArray(r.fotos)) r.fotos = r.fotos.filter(function(f){ return f && typeof f.id === 'string' && /^[A-Za-z0-9_:\/.\-]{1,200}$/.test(f.id); });
+    else delete r.fotos;
+    return r;
+  });
+}
 function fsdFotoSegura(v){ return typeof v === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(v); }
 /* 9/11 · texto dentro de una cadena de JavaScript dentro de un atributo onclick="f('…')": primero se escapa para
    JavaScript (barra, comillas, saltos de línea) y luego para HTML. Al revés no sirve: el navegador convierte &#39;
