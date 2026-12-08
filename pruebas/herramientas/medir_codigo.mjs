@@ -21,6 +21,11 @@ for (const f of js) {
     envolturas++; porFuncion.set(m[1], (porFuncion.get(m[1]) || 0) + 1);
   }
   ganchos += contar(t, /fsdTras\(/g);
+  // también las capas escritas de otras formas (las de lista y «const g = x; x = function»), que antes no se contaban
+  for (const m of t.matchAll(/\[([^\]\n]*)\]\.forEach\(function\s*\((\w+)\)\s*\{[^]{0,260}?window\[\2\]\s*=\s*function/g)) {
+    for (const n of m[1].split(',').map((x) => x.trim().replace(/^'|'$/g, '')).filter(Boolean)) { envolturas++; porFuncion.set(n, (porFuncion.get(n) || 0) + 1); }
+  }
+  for (const m of t.matchAll(/\bconst\s+\w+\s*=\s*(\w+);\s*\n?\s*\1\s*=\s*function/g)) { envolturas++; porFuncion.set(m[1], (porFuncion.get(m[1]) || 0) + 1); }
   onclick += contar(t, /onclick="/g);
   innerHTML += contar(t, /innerHTML\s*\+?=/g);
   esperas += contar(t, /setTimeout\(/g);

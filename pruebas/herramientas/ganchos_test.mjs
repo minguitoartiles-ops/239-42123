@@ -108,3 +108,11 @@ test('un «después» registrado «fuera» corre al final y ningún corte lo sal
                fsdInstalarGanchos(); irA('hoy'); irA('bloqueada');`);
   assert.deepEqual(c.traza, ['irA:hoy', 'normal', 'fuera', 'fuera']);
 });
+
+test('un «antes» puede cambiar el argumento para lo de dentro (como una capa que llamaba con otro valor)', () => {
+  const c = app();
+  ejecutar(c, `fsdAntes('irA', function(p){ traza.push('dentro-ve:' + p); });
+               fsdAntes('irA', function(p){ if (p === 'mas') fsdLlamada().args[0] = 'ajustes'; });
+               fsdInstalarGanchos(); irA('mas');`);
+  assert.deepEqual(c.traza, ['dentro-ve:ajustes', 'irA:ajustes']);
+});

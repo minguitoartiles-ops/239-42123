@@ -261,7 +261,7 @@ function puChatCabecera(){
   if (c && window.MutationObserver) new MutationObserver(puChatEsc).observe(c, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', puChatEsc);
 })();
-abrirTabPro = (function(orig){ return function(){ const r = orig.apply(this, arguments); puChatEsc(); return r; }; })(abrirTabPro);
+fsdTras('abrirTabPro', function(){ puChatEsc(); });
 
 /* =========================================================
    #226 Hasta 3 opciones por fila (proteína, hidratos o grasa) en cada comida
@@ -308,12 +308,9 @@ pintarTabsPro = (function(orig){
     return r;
   };
 })(pintarTabsPro);
-abrirTabPro = (function(orig){
-  return function(){
-    if (pantallaVisible() === 'app' && isCoachView()) { try { backToCliente(); } catch(e){} }   // sale del cliente guardando, como «Volver»
-    return orig.apply(this, arguments);
-  };
-})(abrirTabPro);
+fsdAntes('abrirTabPro', function(){
+  if (pantallaVisible() === 'app' && isCoachView()) { try { backToCliente(); } catch(e){} }   // sale del cliente guardando, como «Volver»
+});
 (function(){
   const c = document.getElementById('content');
   if (c && window.MutationObserver) new MutationObserver(function(){ try { pintarTabsPro(); } catch(e){} }).observe(c, { attributes: true, attributeFilter: ['class'] });
@@ -456,7 +453,8 @@ guardarChat = (function(orig){
   };
 })(guardarChat);
 /* la cabecera compacta y la barra principal también al volver a abrir un chat (la clase en-chat puede no cambiar) */
-['abrirChatPro', 'verConversacion', 'goTo', 'showScreen', 'backToCliente'].forEach(function(n){
+fsdTras('goTo', function(){ try { puChatEsc(); pintarTabsPro(); } catch(e){} });
+['abrirChatPro', 'verConversacion', 'showScreen', 'backToCliente'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const orig = window[n];
   window[n] = function(){ const r = orig.apply(this, arguments); try { puChatEsc(); pintarTabsPro(); } catch(e){} return r; };
@@ -487,7 +485,9 @@ function puMarcarNuevos(n){
   };
   envolver('abrirChatPro', function(k){ return msgsSinLeer(k); });
   envolver('verConversacion', function(){ return clienteActual ? msgsSinLeer(clienteActual) : 0; });
-  envolver('goTo', function(v){ return v === 'chat' && !isCoachView() && typeof clChatSinLeer === 'function' && clienteActual ? clChatSinLeer(clienteActual) : 0; });
+  /* goTo, con ganchos: cuántos sin leer había al entrar en el chat, y marcarlos después */
+  fsdTras('goTo', function(){ const n = fsdLlamada().puNuevos; if (n) setTimeout(function(){ puMarcarNuevos(n); }, 30); });
+  fsdAntes('goTo', function(v){ try { fsdLlamada().puNuevos = v === 'chat' && !isCoachView() && typeof clChatSinLeer === 'function' && clienteActual ? clChatSinLeer(clienteActual) : 0; } catch(e){} });
 })();
 guardarChat = (function(orig){
   return function(){
@@ -540,7 +540,8 @@ function puPendPintar(){
   b.hidden = false;
   b.innerHTML = '<span>⏳ Sin contestar · ' + esc(textoEspera(horasDesde(esp))) + '</span><button type="button" onclick="puResolver()">✓ Marcar como resuelto</button>';
 }
-['abrirChatPro', 'verConversacion', 'sendMsg', 'goTo'].forEach(function(n){
+['sendMsg', 'goTo'].forEach(function(n){ fsdTras(n, function(){ setTimeout(function(){ try { puPendPintar(); } catch(e){} }, 40); }); });
+['abrirChatPro', 'verConversacion'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const orig = window[n];
   window[n] = function(){ const r = orig.apply(this, arguments); setTimeout(function(){ try { puPendPintar(); } catch(e){} }, 40); return r; };
@@ -582,7 +583,8 @@ function puGaleriaBotones(){
   let pend = false;
   new MutationObserver(function(){ if (pend) return; pend = true; requestAnimationFrame(function(){ pend = false; try { puGaleriaBotones(); } catch(e){} }); }).observe(l, { childList: true });
 })();
-['abrirChatPro', 'verConversacion', 'goTo'].forEach(function(n){
+fsdTras('goTo', function(){ setTimeout(function(){ try { puGaleriaBotones(); } catch(e){} }, 50); });
+['abrirChatPro', 'verConversacion'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const orig = window[n];
   window[n] = function(){ const r = orig.apply(this, arguments); setTimeout(function(){ try { puGaleriaBotones(); } catch(e){} }, 50); return r; };
@@ -611,11 +613,12 @@ function puBorrPoner(){
   clearTimeout(puBorrT);
   i.dataset.puRest = '1'; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); delete i.dataset.puRest;
 }
-sendMsg = (function(orig){ return function(){ const r = orig.apply(this, arguments); clearTimeout(puBorrT); puBorrGuardar(''); return r; }; })(sendMsg);
-['abrirChatPro', 'verConversacion', 'goTo'].forEach(function(n){
+fsdTras('sendMsg', function(){ clearTimeout(puBorrT); puBorrGuardar(''); });
+fsdTras('goTo', function(r, v){ if (v === 'chat') setTimeout(function(){ try { puBorrPoner(); } catch(e){} }, 30); });
+['abrirChatPro', 'verConversacion'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const orig = window[n];
-  window[n] = function(v){ const r = orig.apply(this, arguments); if (n !== 'goTo' || v === 'chat') setTimeout(function(){ try { puBorrPoner(); } catch(e){} }, 30); return r; };
+  window[n] = function(){ const r = orig.apply(this, arguments); setTimeout(function(){ try { puBorrPoner(); } catch(e){} }, 30); return r; };
 });
 
 /* =========================================================

@@ -473,14 +473,11 @@ function actualizarComposer(){
 insertarEmoji = (function(orig){
   return function(e){ orig(e); actualizarComposer(); };
 })(insertarEmoji);
-sendMsg = (function(orig){
-  return function(){
-    orig();
-    actualizarComposer();
-    if (programarGuardado && guardadoPend) { clearTimeout(guardadoPend); guardadoPend = null; }
-    guardarTodo();                       // guardar al instante, sin esperar
-  };
-})(sendMsg);
+fsdTras('sendMsg', function(){
+  actualizarComposer();
+  if (programarGuardado && guardadoPend) { clearTimeout(guardadoPend); guardadoPend = null; }
+  guardarTodo();                       // guardar al instante, sin esperar
+});
 recUI = (function(orig){
   return function(on){
     orig(on);
@@ -897,8 +894,7 @@ guardarChat = function(){
   fsdTras('goTo', function(){ pintarAvatares(); });
   const sh = showScreen;
   showScreen = function(id){ sh(id); pintarAvatares(); };
-  const sm = sendMsg;
-  sendMsg = function(){ sm(); decorarChat(); };
+  fsdTras('sendMsg', function(){ decorarChat(); });
   const pl = pintarListaClientes;
   pintarListaClientes = function(){ pl(); pintarAvatares(); };
 })();
