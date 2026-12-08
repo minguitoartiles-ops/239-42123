@@ -136,16 +136,13 @@ goToSeguimientos = (function(orig){
 })(goToSeguimientos);
 
 /* ---------- botón atrás del móvil en las pestañas ---------- */
-atrasDentroApp = (function(orig){
-  return function(){
-    const v = pantallaVisible();
-    const hayCapa = ['proPass', 'dlgOverlay', 'legalOverlay', 'cookieConfig', 'notiPopCoach'].some(function(id){
-      const e = document.getElementById(id); return e && e.classList.contains('show');
-    });
-    if (!hayCapa && (v === 'view-coach-segs' || v === 'view-coach-ajustes')) { abrirTabPro('clientes'); return true; }
-    return orig();
-  };
-})(atrasDentroApp);
+fsdAntes('atrasDentroApp', function(){
+  const v = pantallaVisible();
+  const hayCapa = ['proPass', 'dlgOverlay', 'legalOverlay', 'cookieConfig', 'notiPopCoach'].some(function(id){
+    const e = document.getElementById(id); return e && e.classList.contains('show');
+  });
+  if (!hayCapa && (v === 'view-coach-segs' || v === 'view-coach-ajustes')) { abrirTabPro('clientes'); fsdLlamada().resultado = true; return false; }
+});
 
 /* ---------- el cliente también confirma antes de salir ---------- */
 function confirmarSalidaCliente(){
@@ -266,13 +263,9 @@ fsdTras('pintarListaClientes', function(){
 actualizarPanel();
 
 /* Cliente en «Hoy»: el atrás del móvil pregunta antes de salir a la pantalla de acceso */
-atrasDentroApp = (function(orig){
-  return function(){
-    const r = orig();
-    if (!r && pantallaVisible() === 'app' && !isCoachView() && clienteActual) { confirmarSalidaCliente(); return true; }
-    return r;
-  };
-})(atrasDentroApp);
+fsdTras('atrasDentroApp', function(r){
+  if (!r && pantallaVisible() === 'app' && !isCoachView() && clienteActual) { confirmarSalidaCliente(); fsdLlamada().resultado = true; }
+});
 
 /* =========================================================
    Pestaña Seguimientos con el mismo formato y colores que el detalle
@@ -682,19 +675,16 @@ function irAInicio(){
   navHist.length = 0;
   navDir = 'pop'; goTo('hoy', true); navDir = null;
 }
-atrasDentroApp = (function(orig){
-  return function(){
-    if (hayCapaAbierta()) return orig();                 // primero se cierran ventanas, avisos y paneles
-    const vis = pantallaVisible();
-    if (!vis || vis === 'view-splash') return orig();
-    const enInicio = coachActivo
-      ? (vis === 'view-coach-panel')
-      : (vis === 'app' && vistaActual === 'hoy' && !document.getElementById('coachBar').classList.contains('show'));
-    if (enInicio) { avisoSalirApp(); return true; }
-    irAInicio();
-    return true;
-  };
-})(atrasDentroApp);
+fsdAntes('atrasDentroApp', function(){
+  if (hayCapaAbierta()) return;                        // primero se cierran ventanas, avisos y paneles
+  const vis = pantallaVisible();
+  if (!vis || vis === 'view-splash') return;
+  const enInicio = coachActivo
+    ? (vis === 'view-coach-panel')
+    : (vis === 'app' && vistaActual === 'hoy' && !document.getElementById('coachBar').classList.contains('show'));
+  if (enInicio) avisoSalirApp(); else irAInicio();
+  fsdLlamada().resultado = true; return false;
+});
 
 /* =========================================================
    v0.51 · Alergias e intolerancias alimentarias
@@ -1247,13 +1237,11 @@ function atrasPorNiveles(){
   if (TABS_CLIENTE.indexOf(vistaActual) > -1) { navHist.length = 0; navDir = 'pop'; goTo('hoy', true); navDir = null; return; }
   volverAtras();                                          // subpantalla: un paso atrás (p. ej. seguimiento → perfil → hoy)
 }
-atrasDentroApp = (function(orig){
-  return function(){
-    if (hayCapaAbierta()) return orig();
-    const vis = pantallaVisible();
-    if (!vis || vis === 'view-splash') return orig();
-    if (!coachActivo && vis !== 'app') return orig();
-    atrasPorNiveles();
-    return true;
-  };
-})(atrasDentroApp);
+fsdAntes('atrasDentroApp', function(){
+  if (hayCapaAbierta()) return;
+  const vis = pantallaVisible();
+  if (!vis || vis === 'view-splash') return;
+  if (!coachActivo && vis !== 'app') return;
+  atrasPorNiveles();
+  fsdLlamada().resultado = true; return false;
+});
