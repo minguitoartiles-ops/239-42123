@@ -24,6 +24,11 @@
    los ganchos de antes del 30/11, que eran la capa más exterior).
    fsdLlamada() devuelve un objeto propio de la llamada en curso, para pasar datos de un «antes» a su
    «después» (por ejemplo, en qué pantalla se estaba antes de cambiar).
+   Lo que devuelve la función (8/12/2026 · saneamiento 17, para «atrás», que contesta true/false):
+     · un «antes» que corta puede decir qué devuelve la llamada: fsdLlamada().resultado = valor; return false
+       (como una capa que hacía «return valor» sin llamar a la de dentro). Si no lo dice, devuelve undefined;
+     · un «después» puede cambiar lo que devuelve: fsdLlamada().resultado = valor (como una capa que devolvía
+       otra cosa). Los «después» que corren detrás reciben ya el valor cambiado.
    ========================================================= */
 const FSD_GANCHOS = {};
 const FSD_ANTES = {};
@@ -50,20 +55,24 @@ function fsdEnvolver(nombre){
   FSD_ENVUELTAS[nombre] = true;
   const env = function(){
     const args = Array.prototype.slice.call(arguments);
-    FSD_LLAMADAS.push({ args: args });
+    const llamada = { args: args };
+    FSD_LLAMADAS.push(llamada);
+    // lo que un gancho ha dicho que devuelva la llamada (fsdLlamada().resultado); se recoge y se borra
+    const recoger = function(r){ if ('resultado' in llamada) { r = llamada.resultado; delete llamada.resultado; } return r; };
     try {
       const antes = FSD_ANTES[nombre] || [];
       let corte = 0, r;                                    // corte: n.º del «antes» que cortó (0 = ninguno)
       for (let i = antes.length - 1; i >= 0; i--) {
         let sigue;
         try { sigue = antes[i].apply(this, args.slice()) !== false; } catch(e){ fsdFalloGancho(nombre, e); return undefined; }
-        if (!sigue) { corte = antes[i].__fsdN; break; }
+        if (!sigue) { corte = antes[i].__fsdN; r = recoger(undefined); break; }
+        delete llamada.resultado;                          // solo cuenta el valor de un «antes» que corta
       }
       if (!corte) r = orig.apply(this, args);
-      const tras = [r].concat(args);
       fsdOrden(FSD_GANCHOS[nombre] || []).forEach(function(f){
         if (f.__fsdN < corte) return;                      // los «de dentro» de un corte no corren
-        try { f.apply(this, tras); } catch(e){ fsdFalloGancho(nombre, e); }
+        try { f.apply(this, [r].concat(args)); } catch(e){ fsdFalloGancho(nombre, e); }
+        r = recoger(r);                                    // un «después» que cambia lo que se devuelve
       }, this);
       return r;
     } finally {

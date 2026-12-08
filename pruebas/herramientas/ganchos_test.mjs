@@ -116,3 +116,39 @@ test('un «antes» puede cambiar el argumento para lo de dentro (como una capa q
                fsdInstalarGanchos(); irA('mas');`);
   assert.deepEqual(c.traza, ['dentro-ve:ajustes', 'irA:ajustes']);
 });
+
+// 8/12/2026 · saneamiento 17 («atrás» contesta true/false): lo que devuelve la llamada
+test('un «antes» que corta puede decir qué devuelve la llamada, y los «después» de fuera lo reciben', () => {
+  const c = app();
+  ejecutar(c, `fsdAntes('irA', function(p){ if (p === 'x') { fsdLlamada().resultado = 'cortado'; return false; } });
+               fsdTras('irA', function(r){ traza.push('fuera:' + r); });
+               fsdInstalarGanchos(); traza.push(irA('x')); traza.push(irA('hoy'));`);
+  assert.deepEqual(c.traza, ['fuera:cortado', 'cortado', 'irA:hoy', 'fuera:ok:hoy', 'ok:hoy']);
+});
+
+test('un «antes» que corta sin decir nada devuelve undefined; uno que no corta no cambia el resultado', () => {
+  const c = app();
+  ejecutar(c, `fsdAntes('irA', function(p){ fsdLlamada().resultado = 'ignorado'; if (p === 'x') return false; });
+               fsdInstalarGanchos(); traza.push(String(irA('hoy'))); `);
+  assert.deepEqual(c.traza, ['irA:hoy', 'ok:hoy']);
+  const d = app();
+  ejecutar(d, `fsdAntes('irA', function(p){ if (p === 'x') return false; }); fsdInstalarGanchos(); traza.push(String(irA('x')));`);
+  assert.deepEqual(d.traza, ['undefined']);
+});
+
+test('un «después» puede cambiar lo que devuelve la llamada, y los siguientes reciben el valor cambiado', () => {
+  const c = app();
+  ejecutar(c, `fsdTras('irA', function(r){ if (r === 'ok:hoy') fsdLlamada().resultado = 'cambiado'; });
+               fsdTras('irA', function(r){ traza.push('siguiente:' + r); });
+               fsdInstalarGanchos(); traza.push(irA('hoy'));`);
+  assert.deepEqual(c.traza, ['irA:hoy', 'siguiente:cambiado', 'cambiado']);
+});
+
+test('el valor de una llamada no se cuela en otra anidada ni en la siguiente', () => {
+  const c = app();
+  ejecutar(c, `function otra(){ return 'otra'; }
+               fsdTras('otra', function(){ fsdLlamada().resultado = 'otra cambiada'; });
+               fsdTras('irA', function(r){ traza.push('anidada:' + otra()); });
+               fsdInstalarGanchos(); traza.push(irA('hoy')); traza.push(irA('plan'));`);
+  assert.deepEqual(c.traza, ['irA:hoy', 'anidada:otra cambiada', 'ok:hoy', 'irA:plan', 'anidada:otra cambiada', 'ok:plan']);
+});

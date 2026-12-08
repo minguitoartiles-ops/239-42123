@@ -78,12 +78,9 @@ obTerminar = function(){
   }, 250);
 };
 /* atrás durante el recorrido: un paso atrás (o salir en el primero) */
-atrasDentroApp = (function(orig){
-  return function(){
-    if (document.getElementById('obBienvenida')) { if (obPaso > 0) { obPaso--; obPintar(); } else obTerminar(); return true; }
-    return orig.apply(this, arguments);
-  };
-})(atrasDentroApp);
+fsdAntes('atrasDentroApp', function(){
+  if (document.getElementById('obBienvenida')) { if (obPaso > 0) { obPaso--; obPintar(); } else obTerminar(); fsdLlamada().resultado = true; return false; }
+});
 
 /* los consentimientos esperan a que termine el recorrido */
 function obPendiente(){
