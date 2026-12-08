@@ -673,11 +673,9 @@ tabs.push('ajustes');
 topScreens.push('view-coach-ajustes');
 (function(){
   fsdAntes('goTo', function(name){ if (name === 'ajustes') renderAjustes('cliente'); });
-  const origEnter = enterApp;
-  enterApp = function(){
-    origEnter();
+  fsdTras('enterApp', function(){
     if (clienteActual && document.getElementById('app').style.display === 'flex') comprobarConsentSalud();
-  };
+  });
 })();
 
 /* ---------- arranque ---------- */

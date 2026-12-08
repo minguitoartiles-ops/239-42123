@@ -79,7 +79,7 @@ const SEMBRAR = ({ D, c }) => {
     window[n] = function(){ window.__llamadas.push(n); return o.apply(this, arguments); };
   });
 };
-const ENTRAR = (c) => {
+const ENTRAR = async (c) => {
   const leer = () => { const l = window.__llamadas.join('>'); window.__llamadas = []; return l; };
   let r;
   try {
@@ -94,13 +94,18 @@ const ENTRAR = (c) => {
     huellaPro = function(){ return Promise.resolve(c.equipo === 'bien' ? PRO_HASH[norm('Domingo')] : 'otra'); };
     const e = document.querySelector('#escSmForm .btn-eq'); if (e) e.click();
     r += ' | equipo=' + (e ? 'pulsado' : 'sin botón');
+    await Promise.resolve(); await Promise.resolve();   // la contraseña se comprueba con una promesa: así se apuntan en orden los pasos de la entrada del equipo
+    r += ' pasos=' + leer();
   }
   return r;
 };
 const ESTADO_ENTRADA = () => {
   const quita = (t) => (t || '').replace(/"(ts|t|creado|fecha|id|hora|cuando)":("[^"]*"|\d+)/g, '').length;
   const pill = document.getElementById('escCliPill'), smErr = document.getElementById('escSmErr');
-  return ['pasos=' + window.__llamadas.join('>'), 'error=' + JSON.stringify(document.getElementById('loginError').textContent),
+  // lo que pasa después, con esperas (aviso de ánimo a los 400 ms, bienvenida que se comprueba cada 1,2 s…): se cuenta, sin orden,
+  // porque esas esperas no van unas detrás de otras y su orden cambia de una vez a otra (también en la app de antes)
+  const n = {}; window.__llamadas.forEach(function(x){ n[x] = (n[x] || 0) + 1; });
+  return ['pasos después=' + Object.keys(n).sort().map(x => x + '×' + n[x]).join(','), 'error=' + JSON.stringify(document.getElementById('loginError').textContent),
     'app=' + document.getElementById('app').style.display, 'splash=' + document.getElementById('view-splash').style.display,
     'cliente=' + clienteActual, 'sesión=' + !!window.fsdSesionCliente, 'vista=' + vistaActual, 'historial=' + JSON.stringify(navHist), 'profesional=' + isCoachView(),
     'edición=' + coachEditing + '/' + document.getElementById('app').classList.contains('coach-edit'),
