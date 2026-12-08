@@ -85,6 +85,12 @@ jobs:
         working-directory: pruebas/herramientas
         run: node pantallas.cjs ../..
 
+      # 8/12/2026 · auditoría de seguridad: trampas de código en lo que escribe un cliente; falla si alguna se ejecuta
+      - name: Prueba de inyección de código
+        if: always()
+        working-directory: pruebas/herramientas
+        run: node inyeccion.cjs ../..
+
       - name: Guardar las capturas
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
