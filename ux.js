@@ -423,9 +423,7 @@ function aplicarEspacio(){
   const t = document.querySelector('#view-coach-panel .alta-top .h-title');
   if (t) t.textContent = 'Clientes';
 }
-entrarAlPanel = (function(orig){
-  return function(){ orig(); aplicarEspacio(); };
-})(entrarAlPanel);
+fsdTras('entrarAlPanel', function(){ aplicarEspacio(); });
 coachLogout = (function(orig){
   return function(){ orig.apply(this, arguments); aplicarEspacio(); };
 })(coachLogout);

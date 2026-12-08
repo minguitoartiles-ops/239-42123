@@ -908,7 +908,7 @@ pintarTabsPro = (function(orig){
     if (np && nm) { nm.hidden = np.hidden; nm.textContent = np.textContent; }
   };
 })(pintarTabsPro);
-entrarAlPanel = (function(orig){ return function(){ orig(); enPintarTabRol(); pintarTabsPro(); }; })(entrarAlPanel);
+fsdTras('entrarAlPanel', function(){ enPintarTabRol(); pintarTabsPro(); });
 /* atrás: Pagos y Ajustes vuelven a «Más»; el plan abierto desde la pestaña vuelve a ella */
 atrasPorNiveles = (function(orig){
   return function(){

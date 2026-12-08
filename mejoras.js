@@ -1151,7 +1151,7 @@ fsdTras('goTo', function(r, n){ if (n === 'hoy') mjBannerPago(); });   // regist
 fsdAntes('goTo', function(){ if (window.fsdSesionCliente && !isCoachView() && mjBloqueoCliente()) return false; });   // acceso pausado: no se cambia de pantalla
 
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') mjRevisarCliente(); });
-entrarAlPanel = (function(orig){ return function(){ orig(); revisarPagos(); actualizarPanel(); }; })(entrarAlPanel);
+fsdTras('entrarAlPanel', function(){ revisarPagos(); actualizarPanel(); });
 
 /* ---------- ajustes del profesional: cómo se cobra ---------- */
 htmlAjustes = (function(orig){
