@@ -116,7 +116,7 @@ function htmlListaAvisos(dest){
   if (!lista.length) return '<div class="picker-empty">No tienes notificaciones.</div>';
   return lista.map(function(x){
     const t = tipos.filter(function(y){ return y.id === x.tipo; })[0];
-    return '<div class="noti-item' + (x.leida ? ' leida' : '') + '" onclick="abrirAviso(\'' + dest.replace(/'/g, "\\'") + '\',\'' + x.id + '\')">'
+    return '<div class="noti-item' + (x.leida ? ' leida' : '') + '" onclick="abrirAviso(\'' + fsdEscJs(dest) + '\',\'' + x.id + '\')">'
       + '<div class="noti-ico">' + (t ? t.ico : '🔔') + '</div>'
       + '<div class="noti-txt"><b>' + esc(x.titulo) + '</b>' + (x.texto ? '<span>' + esc(x.texto) + '</span>' : '')
       + '<span class="noti-when">' + hace(x.fecha) + '</span></div>'
@@ -126,7 +126,7 @@ function htmlListaAvisos(dest){
 }
 function cabeceraAvisos(dest){
   return '<b>Notificaciones</b><span class="noti-acts">'
-    + (noLeidos(dest) ? '<button class="mini-btn" onclick="marcarTodosLeidos(\'' + dest.replace(/'/g, "\\'") + '\')">Marcar todo como leído</button>' : '')
+    + (noLeidos(dest) ? '<button class="mini-btn" onclick="marcarTodosLeidos(\'' + fsdEscJs(dest) + '\')">Marcar todo como leído</button>' : '')
     + '<button class="picker-close" onclick="' + (dest.indexOf('pro:') === 0 ? 'cerrarNotisCoach()' : 'cerrarNotis()') + '" aria-label="Cerrar">✕</button></span>';
 }
 function pintarListas(){
@@ -337,11 +337,11 @@ function htmlAjustesAvisos(rol){
   tiposDe(dest).forEach(function(t){
     const on = avisoActivo(dest, t.id);
     h += '<div class="list-row aviso-row"><span class="aviso-l"><span>' + t.ico + ' ' + t.nombre + '</span><small>' + t.desc + '</small></span>'
-      + '<div class="toggle' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" onclick="cambiarTipoAviso(this,\'' + dest.replace(/'/g, "\\'") + '\',\'' + t.id + '\')"><div class="toggle-knob"></div></div></div>';
+      + '<div class="toggle' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" onclick="cambiarTipoAviso(this,\'' + fsdEscJs(dest) + '\',\'' + t.id + '\')"><div class="toggle-knob"></div></div></div>';
   });
   const sis = sistemaActivo(dest);
   h += '<div class="list-row aviso-row"><span class="aviso-l"><span>📲 Avisos del móvil</span><small>' + esc(textoSistema()) + '</small></span>'
-    + '<div class="toggle' + (sis ? ' on' : '') + '" role="switch" aria-checked="' + sis + '" onclick="cambiarSistema(this,\'' + dest.replace(/'/g, "\\'") + '\')"><div class="toggle-knob"></div></div></div>';
+    + '<div class="toggle' + (sis ? ' on' : '') + '" role="switch" aria-checked="' + sis + '" onclick="cambiarSistema(this,\'' + fsdEscJs(dest) + '\')"><div class="toggle-knob"></div></div></div>';
   h += '</div><p class="ajx-note">' + ((typeof svActivo === 'function' && svActivo())
     ? 'Los mensajes, las dudas y los seguimientos te avisan en cualquier aparato mientras tengas la app abierta. Con la app cerrada, los avisos llegarán más adelante.'
     : 'Por ahora los avisos llegan con lo que ocurre en este móvil. Entre móviles distintos se activarán más adelante.') + '</p>';

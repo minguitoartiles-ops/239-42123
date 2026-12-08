@@ -38,7 +38,7 @@ function abrirPlantillasNut(){
     + '<p class="ajx-note">Al usar una plantilla se sustituye el plan de ' + esc((clientesData[k] || {}).nombre || 'este cliente') + '. Se mantienen sus calorías si ya las tiene fijadas; si no, se usan las de la plantilla.</p>'
     + '<div class="section-lbl">Mis plantillas</div><div class="list-group">'
     + (nombres.length ? nombres.map(function(n){
-        const q = esc(n).replace(/'/g, "\\'");
+        const q = fsdEscJs(n);
         return '<div class="list-row"><span>' + esc(n) + '<small class="nu-pl-res">' + esc(nuResumenPlantilla(mias[n])) + '</small></span><span class="ajx-acts">'
           + '<button class="mini-btn" onclick="nuBorrarPlantilla(\'' + q + '\')">Borrar</button><button class="mini-btn" onclick="nuAplicarPlantilla(\'' + q + '\')">Usar</button></span></div>';
       }).join('') : '<div class="list-row" style="cursor:default"><span class="ajx-val">Todavía no hay plantillas. Guarda un plan que te guste para reutilizarlo.</span></div>')
