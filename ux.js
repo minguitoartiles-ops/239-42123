@@ -374,13 +374,10 @@ function revisionesSemana(){
   });
   return n;
 }
-actualizarPanel = (function(orig){
-  return function(){
-    orig();
-    setTxt('statRevis', revisionesSemana());
-    pintarListaClientes();
-  };
-})(actualizarPanel);
+fsdTras('actualizarPanel', function(){
+  setTxt('statRevis', revisionesSemana());
+  pintarListaClientes();
+});
 
 function eliminarCliente(){
   const k = clienteActual;

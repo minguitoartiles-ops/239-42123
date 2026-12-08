@@ -68,3 +68,7 @@ fsdTras('entrarAlPanel', function(){ setTimeout(fsdAvisoMemoria, 800); });
 
 /* limpieza interna 21/10: los ganchos «después de…» se instalan al final de la carga */
 fsdInstalarGanchos();
+/* 8/12 · saneamiento 16: el panel se refresca varias veces mientras carga la app (ux.js, avisos.js, panelpro.js, mejoras.js,
+   nutricion.js, entreno.js), antes de que haya ganchos. Esta llamada deja el panel y la semana de cada cliente
+   (mjRefrescarSemanas) igual que los dejaba la última de esas llamadas cuando eran capas. */
+actualizarPanel();
