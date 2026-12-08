@@ -1104,15 +1104,15 @@ function notificarCoach(datos){
     const d=document.createElement('div');
     d.className='segui-card nuevo';
     d.innerHTML='<div class="segui-head"><span class="segui-week">'+esc(datos.semana)+' <span class="adh-badge nuevo">Nuevo</span></span>'
-      +'<span class="segui-peso">'+datos.peso+'</span></div>'
+      +'<span class="segui-peso">'+esc(datos.peso)+'</span></div>'
       +'<div class="segui-stats">'
-      +'<div><span class="segui-lbl">Entreno</span><span class="segui-val">'+datos.entreno+'/10</span></div>'
-      +'<div><span class="segui-lbl">Nutrición</span><span class="segui-val">'+datos.nutri+'/10</span></div>'
-      +'<div><span class="segui-lbl">Motivación</span><span class="segui-val">'+datos.motiv+'/5</span></div>'
-      +'<div><span class="segui-lbl">Estrés</span><span class="segui-val">'+datos.estres+'/10</span></div></div>'
-      +'<div class="segui-note"><b>Agujetas — </b>Nivel '+datos.agujetas+' sobre 4.</div>'
-      +(datos.progreso?'<div class="segui-note"><b>Progreso — </b>'+datos.progreso+'</div>':'')
-      +(datos.obstaculos?'<div class="segui-note"><b>Obstáculos — </b>'+datos.obstaculos+'</div>':'');
+      +'<div><span class="segui-lbl">Entreno</span><span class="segui-val">'+esc(datos.entreno)+'/10</span></div>'
+      +'<div><span class="segui-lbl">Nutrición</span><span class="segui-val">'+esc(datos.nutri)+'/10</span></div>'
+      +'<div><span class="segui-lbl">Motivación</span><span class="segui-val">'+esc(datos.motiv)+'/5</span></div>'
+      +'<div><span class="segui-lbl">Estrés</span><span class="segui-val">'+esc(datos.estres)+'/10</span></div></div>'
+      +'<div class="segui-note"><b>Agujetas — </b>Nivel '+esc(datos.agujetas)+' sobre 4.</div>'
+      +(datos.progreso?'<div class="segui-note"><b>Progreso — </b>'+esc(datos.progreso)+'</div>':'')
+      +(datos.obstaculos?'<div class="segui-note"><b>Obstáculos — </b>'+esc(datos.obstaculos)+'</div>':'');
     card.insertBefore(d,card.firstElementChild);
     pintarSeguimientos();
   }
