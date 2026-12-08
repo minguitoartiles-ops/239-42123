@@ -697,12 +697,9 @@ window.addEventListener('pageshow', function(e){
 /* Protección del atrás activa desde el arranque, no solo tras el primer toque */
 armarAtras();
 /* La sesión del cliente se guarda en cuanto entra con su código */
-enterApp = (function(orig){
-  return function(){
-    orig();
-    if (window.fsdSesionCliente && clienteActual) guardarTodo();
-  };
-})(enterApp);
+fsdTras('enterApp', function(){
+  if (window.fsdSesionCliente && clienteActual) guardarTodo();
+});
 
 /* =========================================================
    v0.47 · Código de acceso del cliente visible para los profesionales

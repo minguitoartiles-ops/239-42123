@@ -901,7 +901,7 @@ function apRevisar(){
         + ' Es normal tener rachas así; lo importante es retomar con algo pequeño. Escríbenos y lo ajustamos juntos.', { vista: 'chat' });
   }
 }
-fsdTras('enterApp', function(){ setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 400); });
+fsdTras('enterApp', function(r, modo){ if (modo === 'equipo') return; setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 400); });   // el equipo (escritorio.js) no
 fsdTras('guardarSeguimiento', function(){ setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 1600); });
 setTimeout(function(){ try { apRevisar(); pintarListas(); } catch(e){} }, 1500);
 
@@ -942,8 +942,8 @@ function clSinEdicion(){
   app.classList.remove('coach-edit');
   try { closeExercisePicker(); closeFoodPicker(); cerrarVideoModal(); } catch(e){}
 }
-fsdAntes('enterApp', function(){ clSinEdicion(); });
-fsdTras('enterApp', function(){ clSinEdicion(); });
+fsdAntes('enterApp', function(modo){ if (modo !== 'equipo') clSinEdicion(); });   // el equipo (escritorio.js) no
+fsdTras('enterApp', function(r, modo){ if (modo !== 'equipo') clSinEdicion(); });
 fsdAntes('goTo', function(){ if (window.fsdSesionCliente) clSinEdicion(); });
 
 /* ---------- 21/10 · Entrar al plan desde el chat = igual que desde el cliente ----------

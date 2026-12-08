@@ -44,7 +44,6 @@ function escCerrarSoloMovil(conSesion){
   const o = document.getElementById('escSoloMovil'); if (o) o.classList.remove('show');
   if (conSesion && window.fsdSesionCliente) cerrarSesionCliente();
 }
-let escEnterOrig = null;
 const ESC_EQUIPO_KEY = 'fsd_equipo_cliente';
 function escEsEquipo(){ try { return sessionStorage.getItem(ESC_EQUIPO_KEY) === '1'; } catch(e){ return false; } }
 function escEquipoForm(){
@@ -63,7 +62,7 @@ function escEquipoEntrar(){
     if (h !== PRO_HASH[norm(u)]) { err.textContent = 'Contraseña incorrecta.'; i.select(); return; }
     try { sessionStorage.setItem(ESC_EQUIPO_KEY, '1'); } catch(e){}
     document.getElementById('escSoloMovil').classList.remove('show');
-    escEnterOrig();
+    enterApp('equipo');   // la entrada de siempre, sin el aviso «solo móvil» ni lo que se hace al entrar el cliente (ver el «antes» de abajo)
     escVistaCliente();
   });
 }
@@ -89,18 +88,18 @@ cerrarSesionCliente = (function(orig){
     escVistaCliente();
   };
 })(cerrarSesionCliente);
-enterApp = (function(orig){
-  escEnterOrig = orig;
-  return function(){
-    if (escEsOrdenador()) {
-      const cod = (document.getElementById('accessCode').value || '').trim();
-      if (!cod) { orig(); return; }                                // que salga el aviso normal de «introduce tu código»
-      document.getElementById('loginError').textContent = '';
-      escSoloMovil(false); return;
-    }
-    orig();
-  };
-})(enterApp);
+/* En el ordenador, el cliente no entra: sale el aviso «solo móvil» (corta la entrada).
+   enterApp('equipo') es el equipo entrando en la vista del cliente desde ese aviso: no corta, y los ganchos que van
+   por fuera de este (aviso de ánimo y modo edición, en cliente.js) no hacen nada, como cuando el equipo entraba
+   con la función de dentro. */
+fsdAntes('enterApp', function(modo){
+  if (modo === 'equipo' || !escEsOrdenador()) return;
+  const cod = (document.getElementById('accessCode').value || '').trim();
+  if (!cod) return;                                                // que salga el aviso normal de «introduce tu código»
+  document.getElementById('loginError').textContent = '';
+  escSoloMovil(false);
+  return false;
+});
 if (window.fsdSesionCliente && escEsOrdenador()) { if (escEsEquipo()) escVistaCliente(); else escSoloMovil(true); }
 
 /* ---------- 10 · fuera el texto del prototipo ---------- */

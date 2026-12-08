@@ -315,9 +315,7 @@ function revisarRecordatorioCliente(){
   crearAviso(dest, 'seguimiento', 'Toca tu seguimiento semanal', 'Cuéntanos tu peso, medidas y cómo te has sentido esta semana.', { vista: 'seguimiento' });
 }
 fsdTras('entrarAlPanel', function(){ revisarPendientesPro(); pintarListas(); });
-enterApp = (function(orig){
-  return function(){ orig(); revisarRecordatorioCliente(); pintarListas(); };
-})(enterApp);
+fsdTras('enterApp', function(){ revisarRecordatorioCliente(); pintarListas(); });
 coachLogout = (function(orig){
   return function(){ orig.apply(this, arguments); pintarCampanas(); };
 })(coachLogout);

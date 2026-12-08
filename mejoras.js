@@ -366,7 +366,7 @@ goToAlta = (function(orig){
 /* la semana se recalcula siempre con la fecha de alta */
 actualizarPanel = (function(orig){ return function(){ mjRefrescarSemanas(); orig(); }; })(actualizarPanel);
 fsdAntes('goToCliente', function(){ mjRefrescarSemanas(); });
-enterApp = (function(orig){ return function(){ mjRefrescarSemanas(); orig(); }; })(enterApp);
+fsdAntes('enterApp', function(){ mjRefrescarSemanas(); });
 /* D1 · Las medidas del alta cuentan como punto de partida («seguimiento 0») */
 tarjetaSeguimiento = (function(orig){
   return function(r, i, lista){
@@ -627,7 +627,7 @@ function mjAvisoAlergiasHoy(){
 }
 fsdTras('goTo', function(r, n){ if (n === 'hoy') mjAvisoAlergiasHoy(); });
 guardarAlergias = (function(orig){ return function(){ orig(); mjAvisoAlergiasHoy(); }; })(guardarAlergias);
-enterApp = (function(orig){ return function(){ orig(); mjAvisoAlergiasHoy(); }; })(enterApp);
+fsdTras('enterApp', function(){ mjAvisoAlergiasHoy(); });
 
 /* =========================================================
    D7 · Campana en todas las pestañas del profesional
@@ -1143,7 +1143,7 @@ function mjRevisarCliente(){
   };
   esperar(0);
 }
-enterApp = (function(orig){ return function(){ orig(); mjRevisarCliente(); }; })(enterApp);
+fsdTras('enterApp', function(){ mjRevisarCliente(); });
 fsdTras('goTo', function(r, n){ if (n === 'hoy') mjBannerPago(); });   // registrado antes que su «antes»: si este corta, no corre
 fsdAntes('goTo', function(){ if (window.fsdSesionCliente && !isCoachView() && mjBloqueoCliente()) return false; });   // acceso pausado: no se cambia de pantalla
 
