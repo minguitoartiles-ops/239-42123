@@ -91,7 +91,7 @@ const PANT = {
         ['Chats', p => p.evaluate(() => abrirTabPro('chats'))], ['Pagos', p => p.evaluate(() => abrirTabPro('pagos'))], ['Tareas', p => p.evaluate(() => abrirTabPro('tareas'))],
         ['Ajustes', p => p.evaluate(() => abrirTabPro('ajustes'))], ['Ficha cliente', p => p.evaluate(() => goToCliente('cliA'))]],
 };
-module.exports = { MOVIL, ESCRITORIO, preparar, medir, D, srv, quitar };
+module.exports = { MOVIL, ESCRITORIO, preparar, medir, D, srv, quitar, PANT };
 if (require.main === module) (async () => {
   const b = await chromium.launch(); const res = [];
   fs.mkdirSync('capturas', { recursive: true });
