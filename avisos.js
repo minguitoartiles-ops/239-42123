@@ -402,8 +402,7 @@ function avisoDelSistema(dest, tipo, titulo, texto){
 /* repintar al moverse por la app */
 (function(){
   fsdTras('goTo', function(){ pintarCampanas(); });
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); pintarCampanas(); };
+  fsdTras('showScreen', function(r, id){ pintarCampanas(); });
 })();
 window.addEventListener('storage', function(e){ if (e.key === AVISOS_KEY) { avisosMem = null; pintarListas(); } });
 pintarCampanas();

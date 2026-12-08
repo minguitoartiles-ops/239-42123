@@ -324,12 +324,10 @@ pintarAtras = function(){
   const origVolver = volverAtras;
   volverAtras = function(){ navDir = 'pop'; try { origVolver(); } finally { navDir = null; } };
 
-  const origShow = showScreen;
-  showScreen = function(id){
-    origShow(id);
+  fsdTras('showScreen', function(r, id){
     if (id === 'view-coach-panel') { actualizarPanel(); if (typeof pintarNotisCoach === 'function') pintarNotisCoach(); }
     animar(document.getElementById(id), navDir || 'push');
-  };
+  });
   ['backToSplash', 'backToPanel', 'backToCliente', 'coachLogout', 'cerrarSesionCliente'].forEach(function(fn){
     const orig = window[fn];
     if (typeof orig !== 'function') return;
@@ -892,8 +890,7 @@ guardarChat = function(){
 /* volver a pintar cuando cambia lo que se ve */
 (function(){
   fsdTras('goTo', function(){ pintarAvatares(); });
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); pintarAvatares(); };
+  fsdTras('showScreen', function(r, id){ pintarAvatares(); });
   fsdTras('sendMsg', function(){ decorarChat(); });
   const pl = pintarListaClientes;
   pintarListaClientes = function(){ pl(); pintarAvatares(); };
@@ -1130,8 +1127,7 @@ function ocultarToast(){
   clearTimeout(toast._t);
 }
 (function(){
-  const sh = showScreen;
-  showScreen = function(id){ ocultarToast(); sh(id); };
+  fsdAntes('showScreen', function(){ ocultarToast(); });
   fsdAntes('goTo', function(n){ if (n !== vistaActual) ocultarToast(); });
 })();
 
