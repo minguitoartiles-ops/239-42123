@@ -780,7 +780,7 @@ if (typeof toggleEmojis === 'function') toggleEmojis = function(){ const i = doc
 /* ---------- #143 Hoy sin «HOY TOCA» ----------
    Fuera las tarjetas «Hoy toca» y «Ahora · comida»: las de Entrenamiento (sesiones de la semana y completadas)
    y Plan nutricional (kcal, comidas y macros) ya hacen de acceso directo a la rutina y al plan. */
-exPintarHoyToca = function(){ const c = document.getElementById('hoyToca'); if (c) { c.innerHTML = ''; c.hidden = true; } };
+window.exPintarHoyToca = function(){ const c = document.getElementById('hoyToca'); if (c) { c.innerHTML = ''; c.hidden = true; } };
 exPintarHoyToca();
 
 /* ---------- #145 «Necesitan atención» = riesgo de abandono ----------
@@ -794,7 +794,7 @@ function atBajas(k){
   for (let i = 0; i < l.length; i++) { const p = puntuacionCliente(k, i); if (p && p.total != null && p.total < AT_BAJA) n++; else break; }
   return n >= AT_SEMANAS_BAJAS ? n : 0;
 }
-exMotivos = function(k){
+window.exMotivos = function(k){
   const d = clientesData[k], m = [];
   if (!d || (typeof mjEsBaja === 'function' && mjEsBaja(d))) return m;
   const b = atBajas(k); if (b) m.push('📉 ' + b + ' semanas con puntuación baja');
@@ -1023,7 +1023,7 @@ function emoPoner(e){
   const pn = document.getElementById('emojiPanel'), sc = pn ? pn.scrollTop : 0; emoPintar(); if (pn) pn.scrollTop = sc;
   const i = document.getElementById('chatInput'); if (i) { i.focus(); i.dispatchEvent(new Event('input', { bubbles: true })); }
 }
-toggleEmojis = function(){
+window.toggleEmojis = function(){
   const i = document.getElementById('chatInput');
   if (!(typeof escActivo === 'function' && escActivo())) { if (i) i.focus(); return; }
   const p = document.getElementById('emojiPanel'), b = document.getElementById('emojiBtn'); if (!p) return;

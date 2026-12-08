@@ -875,7 +875,6 @@ function enAbrirPlan(k, desdeTab){
   abrirVistaCliente(enVistaRol());
   if (!coachEditing) editarPlan();                 // listo para editar, sin pulsar «Editar»
 }
-function enAbrirPlanDesdeTab(k){ enAbrirPlan(k, true); }
 /* «Más»: pagos y ajustes */
 function enPintarMas(){
   const c = document.getElementById('masPro'); if (!c) return;
@@ -978,7 +977,7 @@ enAbrirPlan = (function(orig){
     goToCliente(k); abrirVistaCliente('entreno'); if (!coachEditing) editarPlan();
   };
 })(enAbrirPlan);
-enAbrirPlanDesdeTab = function(k){
+window.enAbrirPlanDesdeTab = function(k){
   goToCliente(k);
   enPlanDesdeTab = true;
   abrirVistaCliente(enVistaRol());
@@ -1090,7 +1089,7 @@ pick = (function(orig){
   };
 })(pick);
 /* 80 · Fuera el «Resumen rápido de cantidades»: las cantidades ya están en cada comida */
-pintarResumenGramos = function(){ const r = document.getElementById('resumenGramos'); if (r) r.remove(); };
+window.pintarResumenGramos = function(){ const r = document.getElementById('resumenGramos'); if (r) r.remove(); };
 pintarResumenGramos();
 /* las opciones de un plan guardado pierden su «tocar para elegir» al volver a cargarse: un único oyente para todas */
 (function(){

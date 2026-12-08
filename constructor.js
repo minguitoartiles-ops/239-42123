@@ -8,7 +8,6 @@
    Lo que se añade aquí es solo visual: no se guarda en el plan ni cuenta como cambio.
    ========================================================= */
 const RU_VISTA_KEY = 'fsd_ru_vista';
-function ruCompactaPref(){ try { return localStorage.getItem(RU_VISTA_KEY) !== 'detallada'; } catch(e){ return true; } }
 function ruCompactaOn(){
   return !!(typeof escActivo === 'function' && escActivo() && coachEditing && isCoachView() && vistaActual === 'entreno' && ruCompactaPref());
 }

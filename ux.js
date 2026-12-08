@@ -158,16 +158,6 @@ function pintarEmojis(){
     return '<button type="button" onclick="insertarEmoji(\'' + e + '\')" aria-label="' + e + '">' + e + '</button>';
   }).join('');
 }
-function toggleEmojis(){
-  const p = document.getElementById('emojiPanel');
-  const b = document.getElementById('emojiBtn');
-  if (!p) return;
-  pintarEmojis();
-  p.hidden = !p.hidden;
-  if (b) { b.setAttribute('aria-expanded', p.hidden ? 'false' : 'true'); b.classList.toggle('on', !p.hidden); }
-  const list = document.getElementById('chatList');
-  if (list) list.scrollTop = list.scrollHeight;
-}
 function cerrarEmojis(){
   const p = document.getElementById('emojiPanel');
   const b = document.getElementById('emojiBtn');
@@ -1186,38 +1176,6 @@ calcularPlan = (function(orig){
     pintarResumenGramos();
   };
 })(calcularPlan);
-function pintarResumenGramos(){
-  const cont = document.getElementById('comidasCont');
-  if (!cont) return;
-  let r = document.getElementById('resumenGramos');
-  if (!r) {
-    r = document.createElement('details');
-    r.id = 'resumenGramos'; r.className = 'resumen-g'; r.open = true;
-    cont.parentNode.insertBefore(r, cont);
-  }
-  const blocks = mealBlocks();
-  const conOpciones = blocks.filter(function(b){ return b.querySelector('.meal-body .chip:not(.chip-add)'); });
-  r.hidden = !conOpciones.length;
-  if (!conOpciones.length) { r.innerHTML = ''; return; }
-  let h = '<summary><span>Resumen rápido de cantidades</span><small>Elige una opción de cada fila</small></summary><div class="rg-cuerpo">';
-  blocks.forEach(function(b){
-    const titulo = (b.querySelector('.meal-block-title') || {}).textContent || 'Comida';
-    const filas = MACRO_COLS.map(function(m){
-      const ops = Array.prototype.filter.call(b.querySelectorAll('.meal-body .chip.' + m[0]), function(ch){ return !ch.classList.contains('chip-add'); })
-        .map(function(ch){
-          const q = ch.querySelector('.chip-qty');
-          const g = q ? q.textContent.replace('·', '').trim() : '';
-          return '<span class="rg-op' + (ch.classList.contains('selected') ? ' sel' : '') + '">' + esc(chipName(ch)) + (g ? ' <b>' + esc(g) + '</b>' : '') + '</span>';
-        });
-      if (!ops.length) return '';
-      return '<div class="rg-fila ' + m[0] + '"><span class="rg-ico" title="' + m[3] + '" aria-label="' + m[3] + '">' + m[2] + '</span><div class="rg-ops">' + ops.join('') + '</div></div>';
-    }).join('');
-    if (!filas) return;
-    h += '<div class="rg-comida"><div class="rg-tit">' + esc(titulo.trim()) + '</div>' + filas + '</div>';
-  });
-  h += '<p class="rg-nota">Cantidades en crudo. Si eliges una opción de cada fila, se ajustan para cuadrar la comida.</p></div>';
-  r.innerHTML = h;
-}
 pick = (function(orig){
   return function(el){ orig(el); if (el && el.closest && el.closest('#comidasCont')) pintarResumenGramos(); };
 })(pick);

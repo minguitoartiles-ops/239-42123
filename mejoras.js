@@ -974,12 +974,6 @@ function cambiarAcceso(modo){
   if (modo === 'denegado') abrirDialogo({ titulo: 'Denegar acceso a ' + d.nombre, texto: 'No podrá entrar en la app hasta que registres un pago o le vuelvas a permitir el acceso. Sus datos no se borran.', ok: 'Denegar', peligro: true, onOk: hacer });
   else hacer();
 }
-function verPagos(){
-  const d = clientesData[clienteActual], t = d && d.tarifa;
-  const lista = (t && t.pagos || []).slice().reverse();
-  abrirDialogo({ titulo: 'Pagos de ' + d.nombre, ok: 'Cerrar', soloOk: true,
-    texto: lista.length ? lista.map(function(p){ return mjFecha(p.fecha) + (p.importe != null ? ' · ' + mjEuros(p.importe) : '') + ' → hasta el ' + mjFecha(p.hasta) + (p.por ? ' (' + p.por + ')' : ''); }).join('\n') : 'Todavía no hay pagos registrados.' });
-}
 function abrirTarifa(){
   const d = clientesData[clienteActual];
   if (!d) return;

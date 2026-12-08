@@ -58,48 +58,6 @@ function exComidaAhora(){
   for (let j = i; j < bl.length; j++) if (!bl[j].classList.contains('eaten')) return j;
   return i;
 }
-function exPintarHoyToca(){
-  const v = document.getElementById('view-hoy'); if (!v || !exCliente()) return;
-  let c = document.getElementById('hoyToca');
-  if (!c) {
-    c = document.createElement('div'); c.id = 'hoyToca'; c.className = 'hoy-toca';
-    const w = document.getElementById('weekRow');
-    v.insertBefore(c, w ? w.nextSibling : v.firstChild);
-  }
-  let h = '';
-  const s = exSesionQueToca();
-  if (s && s.card) {
-    const t = (s.card.querySelector('.sesion-title') || {}).textContent || 'Sesión';
-    const n = s.card.querySelectorAll('.ex-item').length, sr = exSeriesDe(s.card);
-    const empezada = sr.ok > 0;
-    h += '<button type="button" class="ht-card ht-ent" onclick="exEmpezarEntreno()">'
-      + '<span class="ht-eye">🏋️ ' + (empezada ? 'A medias' : 'Hoy toca') + ' · ' + esc(((s.card.querySelector('.sesion-num') || {}).textContent || '').trim()) + '</span>'
-      + '<b>' + esc(t.trim()) + '</b>'
-      + '<span class="ht-sub">' + (empezada ? sr.ok + ' de ' + sr.total + ' series hechas' : n + (n === 1 ? ' ejercicio' : ' ejercicios') + ' · ' + sr.total + ' series') + '</span>'
-      + '<span class="ht-cta">' + (empezada ? 'Seguir' : 'Empezar') + ' ›</span></button>';
-  } else if (s && !s.card) {
-    h += '<button type="button" class="ht-card ht-ent hecho" onclick="goTo(\'entreno\')"><span class="ht-eye">🏋️ Entreno</span><b>¡Semana completada! 💪</b><span class="ht-sub">' + s.total + ' de ' + s.total + ' sesiones hechas</span><span class="ht-cta">Ver ›</span></button>';
-  }
-  const i = exComidaAhora();
-  if (i > -1) {
-    const b = mealBlocks()[i];
-    const t = ((b.querySelector('.meal-block-title') || {}).textContent || 'Comida').trim();
-    const kcal = Math.round((+b.dataset.mp || 0) * 4 + (+b.dataset.mc || 0) * 4 + (+b.dataset.mf || 0) * 9);
-    const el = Array.prototype.map.call(b.querySelectorAll('.macro-group'), function(g){
-      const sel = g.querySelectorAll('.chip.selected');
-      const chs = sel.length ? Array.prototype.slice.call(sel) : [g.querySelector('.chip:not(.chip-add)')].filter(Boolean);
-      return chs.length ? chs.map(chipName).join(' + ') : null;
-    }).filter(Boolean);
-    const tomadas = mealBlocks().filter(function(x){ return x.classList.contains('eaten'); }).length;
-    h += '<button type="button" class="ht-card ht-nut" onclick="exAbrirComida(' + i + ')">'
-      + '<span class="ht-eye">🍽️ Ahora · ' + tomadas + ' de ' + mealBlocks().length + ' comidas</span>'
-      + '<b>' + esc(t) + (kcal ? ' · ' + fmtMil(kcal) + ' kcal' : '') + '</b>'
-      + '<span class="ht-sub">' + esc(el.join(' · ') || 'Elige tus opciones') + '</span>'
-      + '<span class="ht-cta">Ver ›</span></button>';
-  }
-  c.innerHTML = h;
-  c.hidden = !h;
-}
 function exEmpezarEntreno(){
   goTo('entreno');
   const s = exSesionQueToca(); if (!s || !s.card) return;
@@ -297,16 +255,6 @@ pick = (function(orig){ return function(el){ orig(el); exResumenComidas(); }; })
    B7 · Lista de clientes: compacta, con buscador (también en el móvil) y «Necesitan atención» primero
    ========================================================= */
 let exFiltro = 'todos';
-function exMotivos(k){
-  const d = clientesData[k], m = [];
-  if (!d || (typeof mjEsBaja === 'function' && mjEsBaja(d))) return m;
-  const msg = msgsSinLeer(k); if (msg) m.push('💬 ' + msg + (msg === 1 ? ' mensaje' : ' mensajes'));
-  const esp = esperaDesde(k); if (esp && horasDesde(esp) >= ESPERA_ROJA_H && !msg) m.push('💬 +48 h sin contestar');
-  const sg = segsSinVer(k); if (sg) m.push('📋 ' + (sg === 1 ? 'seguimiento nuevo' : sg + ' seguimientos nuevos'));
-  const pg = typeof estadoPago === 'function' ? estadoPago(d) : null;
-  if (pg && ['vence', 'gracia', 'vencido'].indexOf(pg.cod) > -1) m.push('💳 ' + (pg.cod === 'vence' ? 'pago a punto de vencer' : (pg.cod === 'gracia' ? 'en periodo de gracia' : 'pago vencido')));
-  return m;
-}
 function exSinPlan(k){
   const nutri = coachActivo && coachActivo.rol === 'dietista';
   const h = PLANES[k] && (nutri ? PLANES[k].nut : PLANES[k].ent);
