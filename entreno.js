@@ -1073,10 +1073,7 @@ function enLapizNombre(){
   b.onclick = function(){ abrirEditarCliente(); setTimeout(function(){ const i = document.getElementById('mjEcNom'); if (i) { i.focus(); i.select(); } }, 60); };
   n.parentNode.appendChild(b);
 }
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') enPintarFicha(); if (id === 'view-coach-planes') enPintarPlanes(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') enPintarFicha(); if (id === 'view-coach-planes') enPintarPlanes(); });
 fsdAntes('goToCliente', function(k){ fsdLlamada().enCambia = k !== clienteActual; });
 fsdTras('goToCliente', function(){ if (fsdLlamada().enCambia) enSeccion = 'todo'; enPintarFicha(); });
 /* 26/10 · fuera el botón «🏋️ Entreno / 🍽️ Plan» de la tarjeta: se entra por la tarjeta (ficha) y sus accesos */

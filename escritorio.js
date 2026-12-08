@@ -184,16 +184,11 @@ pantallaVisible = (function(orig){
     })[0];
   };
 })(pantallaVisible);
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){
-    escPrincipal = id;
-    Array.prototype.forEach.call(document.querySelectorAll('.esc-izq'), function(el){ el.classList.remove('esc-izq'); });
-    sh(id);
-    escLayout();
-    if (id === 'view-coach-cliente') escAgruparFicha();
-  };
-})();
+fsdTras('showScreen', function(r, id){ escLayout(); if (id === 'view-coach-cliente') escAgruparFicha(); });
+fsdAntes('showScreen', function(id){
+  escPrincipal = id;
+  Array.prototype.forEach.call(document.querySelectorAll('.esc-izq'), function(el){ el.classList.remove('esc-izq'); });
+});
 fsdTras('goTo', function(){ if (coachActivo) escLayout(); });
 fsdTras('goToCliente', function(){ escAgruparFicha(); escMarcarElegido(); });
 pintarListaClientes = (function(orig){ return function(){ orig(); escMarcarElegido(); escBuscador(); }; })(pintarListaClientes);

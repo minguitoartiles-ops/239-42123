@@ -561,10 +561,7 @@ function nuPintarFicha(){
     + '<div class="nu-vista-h"><span>🍽️ Nutrición de un vistazo</span><span class="lnk">Abrir plan ›</span></div>' + nuHtmlResumen(k, false) + '</div>';
 }
 fsdTras('goToCliente', function(){ nuPintarFicha(); });
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') nuPintarFicha(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') nuPintarFicha(); });
 pintarListaClientes = (function(orig){
   return function(){
     orig();

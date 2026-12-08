@@ -454,7 +454,8 @@ guardarChat = (function(orig){
 })(guardarChat);
 /* la cabecera compacta y la barra principal también al volver a abrir un chat (la clase en-chat puede no cambiar) */
 fsdTras('goTo', function(){ try { puChatEsc(); pintarTabsPro(); } catch(e){} });
-['abrirChatPro', 'verConversacion', 'showScreen', 'backToCliente'].forEach(function(n){
+fsdTras('showScreen', function(){ try { puChatEsc(); pintarTabsPro(); } catch(e){} });
+['abrirChatPro', 'verConversacion', 'backToCliente'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const orig = window[n];
   window[n] = function(){ const r = orig.apply(this, arguments); try { puChatEsc(); pintarTabsPro(); } catch(e){} return r; };

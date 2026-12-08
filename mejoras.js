@@ -1020,10 +1020,7 @@ function guardarTarifa(){
   pintarSuscripcionFicha(); actualizarPanel();
   toast('Tarifa guardada');
 }
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarSuscripcionFicha(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarSuscripcionFicha(); });
 fsdTras('goToCliente', function(){ pintarSuscripcionFicha(); });
 
 /* ---------- tarjeta del panel: estado del pago cuando requiere atención ---------- */
@@ -1485,10 +1482,7 @@ function mjPintarFichaSemana(){
   setTxt('cd-revision', txt);
 }
 fsdTras('goToCliente', function(){ mjPintarFichaSemana(); });
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') mjPintarFichaSemana(); if (id === 'view-coach-ajustes') setTxt('ajustesWho', coachActivo ? coachActivo.u + ' · ' + coachActivo.rol : 'Fitnessindramas'); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') mjPintarFichaSemana(); if (id === 'view-coach-ajustes') setTxt('ajustesWho', coachActivo ? coachActivo.u + ' · ' + coachActivo.rol : 'Fitnessindramas'); });
 
 /* Los pesos y textos del plan se guardan al escribir y al salir de la app
    (antes, si el cliente solo apuntaba pesos y cerraba, se perdían) */
