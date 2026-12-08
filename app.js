@@ -1103,16 +1103,16 @@ function notificarCoach(datos){
   if(card){
     const d=document.createElement('div');
     d.className='segui-card nuevo';
-    d.innerHTML='<div class="segui-head"><span class="segui-week">'+datos.semana+' <span class="adh-badge nuevo">Nuevo</span></span>'
-      +'<span class="segui-peso">'+datos.peso+'</span></div>'
+    d.innerHTML='<div class="segui-head"><span class="segui-week">'+esc(datos.semana)+' <span class="adh-badge nuevo">Nuevo</span></span>'
+      +'<span class="segui-peso">'+esc(datos.peso)+'</span></div>'
       +'<div class="segui-stats">'
-      +'<div><span class="segui-lbl">Entreno</span><span class="segui-val">'+datos.entreno+'/10</span></div>'
-      +'<div><span class="segui-lbl">Nutrición</span><span class="segui-val">'+datos.nutri+'/10</span></div>'
-      +'<div><span class="segui-lbl">Motivación</span><span class="segui-val">'+datos.motiv+'/5</span></div>'
-      +'<div><span class="segui-lbl">Estrés</span><span class="segui-val">'+datos.estres+'/10</span></div></div>'
-      +'<div class="segui-note"><b>Agujetas — </b>Nivel '+datos.agujetas+' sobre 4.</div>'
-      +(datos.progreso?'<div class="segui-note"><b>Progreso — </b>'+datos.progreso+'</div>':'')
-      +(datos.obstaculos?'<div class="segui-note"><b>Obstáculos — </b>'+datos.obstaculos+'</div>':'');
+      +'<div><span class="segui-lbl">Entreno</span><span class="segui-val">'+esc(datos.entreno)+'/10</span></div>'
+      +'<div><span class="segui-lbl">Nutrición</span><span class="segui-val">'+esc(datos.nutri)+'/10</span></div>'
+      +'<div><span class="segui-lbl">Motivación</span><span class="segui-val">'+esc(datos.motiv)+'/5</span></div>'
+      +'<div><span class="segui-lbl">Estrés</span><span class="segui-val">'+esc(datos.estres)+'/10</span></div></div>'
+      +'<div class="segui-note"><b>Agujetas — </b>Nivel '+esc(datos.agujetas)+' sobre 4.</div>'
+      +(datos.progreso?'<div class="segui-note"><b>Progreso — </b>'+esc(datos.progreso)+'</div>':'')
+      +(datos.obstaculos?'<div class="segui-note"><b>Obstáculos — </b>'+esc(datos.obstaculos)+'</div>':'');
     card.insertBefore(d,card.firstElementChild);
     pintarSeguimientos();
   }
@@ -1245,7 +1245,7 @@ function updateMealSummary(b){
     return ch?chipName(ch):null;
   }).filter(Boolean);
   const tot=b.querySelector('.meal-calc-tot');
-  el.innerHTML=(names.length?names.join(' · '):'Sin opciones elegidas')+(tot?' · <b>'+tot.textContent.split('·')[0].trim()+'</b>':'');
+  el.innerHTML=(names.length?names.map(esc).join(' · '):'Sin opciones elegidas')+(tot?' · <b>'+esc(tot.textContent.split('·')[0].trim())+'</b>':'');
 }
 function refreshAllSummaries(){ mealBlocks().forEach(updateMealSummary); }
 function renumberMeals(){
@@ -1262,7 +1262,7 @@ function syncCalcMeals(){
   const n=mealBlocks().length;
   let html='';
   for(let i=0;i<n;i++){
-    const v=(i<prev.length)?prev[i]:10;
+    const v=(i<prev.length&&isFinite(Number(prev[i])))?Number(prev[i]):10;
     html+='<label>C'+(i+1)+'<input type="number" inputmode="decimal" oninput="calcularPlan()" class="calc-meal" value="'+v+'"></label>';
   }
   row.innerHTML=html;
@@ -1568,7 +1568,7 @@ function confirmAlta(){
   card.className='cliente-card';
   card.onclick=function(){ goToCliente(key); };
   card.innerHTML='<div class="avatar"></div>'
-    +'<div class="cliente-info"><div class="cliente-name">'+nombre+'</div>'
+    +'<div class="cliente-info"><div class="cliente-name">'+esc(nombre)+'</div>'
     +'<div class="cliente-sub">Semana 1 de 12 · recién dado de alta</div></div>'
     +'<div class="cliente-flags"><span class="adh-badge new">Nuevo</span></div>';
   document.getElementById('listaClientes').appendChild(card);

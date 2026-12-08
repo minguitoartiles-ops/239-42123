@@ -883,7 +883,7 @@ function enPintarMas(){
   const np = document.getElementById('ctabPagosN');
   const n = np && !np.hidden ? np.textContent : '';
   c.innerHTML = '<div class="list-group">'
-    + '<div class="list-row" onclick="abrirTabPro(\'pagos\')"><span>💳 Pagos clientes</span><span class="ajx-acts">' + (n ? '<span class="pill pill-nuevo">' + n + '</span>' : '') + '<span class="chev">›</span></span></div>'
+    + '<div class="list-row" onclick="abrirTabPro(\'pagos\')"><span>💳 Pagos clientes</span><span class="ajx-acts">' + (n ? '<span class="pill pill-nuevo">' + fsdEsc(n) + '</span>' : '') + '<span class="chev">›</span></span></div>'
     + '<div class="list-row" onclick="abrirTabPro(\'ajustes\')"><span>⚙️ Ajustes</span><span class="chev">›</span></div>'
     + '</div>';
 }
