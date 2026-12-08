@@ -381,7 +381,7 @@ fsdTras('sendMsg', function(){
 });
 
 /* arranque */
-entrarAlPanel = (function(orig){ return function(){ orig(); escLayout(); }; })(entrarAlPanel);
+fsdTras('entrarAlPanel', function(){ escLayout(); });
 coachLogout = (function(orig){ return function(){ orig.apply(this, arguments); escLayout(); }; })(coachLogout);
 escLayout();
 

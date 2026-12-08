@@ -616,7 +616,7 @@ function pgRevisarBorrados(){
     toast(borrados.length === 1 ? 'Se ha borrado el perfil de ' + borrados[0] + ' (15 días sin pagar)' : 'Se han borrado ' + borrados.length + ' perfiles (15 días sin pagar)');
   }
 }
-entrarAlPanel = (function(orig){ return function(){ const r = orig.apply(this, arguments); try { pgRevisarBorrados(); } catch(e){} return r; }; })(entrarAlPanel);
+fsdTras('entrarAlPanel', function(){ try { pgRevisarBorrados(); } catch(e){} });
 /* ficha: fecha de borrado y descarga de sus datos */
 function pgDescargarCliente(){
   const k = clienteActual; if (!k || !clientesData[k]) return;
@@ -711,7 +711,7 @@ function escDivisor(){
 }
 if (typeof escLayout === 'function') escLayout = (function(orig){ return function(){ const r = orig.apply(this, arguments); escMini(); return r; }; })(escLayout);
 window.addEventListener('resize', function(){ if (!document.documentElement.classList.contains('esc-arrastrando')) escMini(); });
-if (typeof entrarAlPanel === 'function') entrarAlPanel = (function(orig){ return function(){ const r = orig.apply(this, arguments); escMini(); return r; }; })(entrarAlPanel);
+fsdTras('entrarAlPanel', function(){ escMini(); });
 /* nombres al pasar el ratón por el menú en iconos */
 (function(){
   Array.prototype.forEach.call(document.querySelectorAll('#coachTabs .tbi'), function(b){
@@ -987,7 +987,7 @@ function clOrdenMenu(){
   });
 }
 clOrdenMenu();
-entrarAlPanel = (function(orig){ return function(){ const r = orig.apply(this, arguments); clOrdenMenu(); return r; }; })(entrarAlPanel);
+fsdTras('entrarAlPanel', function(){ clOrdenMenu(); });
 
 /* ---------- #148 (21/10) · Emojis en el chat del ordenador ----------
    En el móvil se usan los del teclado. En la app de escritorio vuelve el botón 😊 con un panel

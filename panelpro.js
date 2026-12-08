@@ -51,8 +51,8 @@ function abrirTabPro(t){
 }
 (function(){
   fsdTras('showScreen', function(r, id){ pintarTabsPro(); });
-  const ent = entrarAlPanel;
-  entrarAlPanel = function(){ tabProActual = 'clientes'; ent(); pintarTabsPro(); };
+  fsdTras('entrarAlPanel', function(){ pintarTabsPro(); });
+  fsdAntes('entrarAlPanel', function(){ tabProActual = 'clientes'; });
   const out = coachLogout;
   coachLogout = function(){ out.apply(this, arguments); tabProActual = 'clientes'; pintarTabsPro(); };
 })();
