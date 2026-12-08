@@ -309,16 +309,13 @@ document.addEventListener('click', function(e){
 }, true);
 
 /* ---------- lo pintado no se guarda en el chat ---------- */
-guardarChat = (function(orig){
-  return function(){
-    orig.apply(this, arguments);
-    const p = clienteActual && PLANES[clienteActual];
-    if (!p || typeof p.chat !== 'string' || !/sel-on|cm-on|cm-flash/.test(p.chat)) return;
-    const t = document.createElement('template'); t.innerHTML = p.chat;
-    Array.prototype.forEach.call(t.content.querySelectorAll('.sel-on, .cm-on, .cm-flash'), function(x){ x.classList.remove('sel-on', 'cm-on', 'cm-flash'); });
-    p.chat = t.innerHTML;
-  };
-})(guardarChat);
+fsdTras('guardarChat', function(){
+  const p = clienteActual && PLANES[clienteActual];
+  if (!p || typeof p.chat !== 'string' || !/sel-on|cm-on|cm-flash/.test(p.chat)) return;
+  const t = document.createElement('template'); t.innerHTML = p.chat;
+  Array.prototype.forEach.call(t.content.querySelectorAll('.sel-on, .cm-on, .cm-flash'), function(x){ x.classList.remove('sel-on', 'cm-on', 'cm-flash'); });
+  p.chat = t.innerHTML;
+});
 
 /* ---------- 24/10 · #208 Fotos del chat a pantalla completa ----------
    Tocar una foto la amplía. Se cierra tocando fuera de la foto, con «Volver», con ✕,

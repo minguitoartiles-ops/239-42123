@@ -279,6 +279,32 @@ async function recorridos(b, url) {
     out.push(`errores chat ${rol} → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
+  // guardar el chat (guardarChat, saneamiento 18): lo que se guarda tras limpiar marcas, separadores, tarjetas y notas de voz
+  for (const rol of ['cliente', 'pro']) {
+    const { ctx, pg, errs } = await abrir(b, url, MOVIL, rol);
+    await pg.evaluate((rol) => { if (rol === 'pro') { goToCliente('cliA'); abrirVistaCliente('chat'); } else goTo('chat'); }, rol);
+    await pg.waitForTimeout(300);
+    const r = await pg.evaluate(() => {
+      const l = document.getElementById('chatList'); const out = [];
+      const guardado = () => { guardarChat(); const c = (PLANES[clienteActual] || {}).chat; return typeof c === 'string' ? c.length + ':' + c.replace(/\s+/g, ' ').replace(/data-fid="mx[a-z0-9]+"/g, 'data-fid="(nuevo)"') : String(c); };   // los id nuevos llevan la hora
+      out.push('tal cual → ' + guardado());
+      const b = l.querySelector('.bubble');
+      if (b) {
+        b.classList.add('sel-on', 'cm-flash', 'dd-marca');
+        b.insertAdjacentHTML('beforeend', '<span class="dd-x">x</span><span class="dd-tag">duda</span><span class="dd-chip">c</span>');
+      }
+      l.insertAdjacentHTML('afterbegin', '<div class="chat-dia">Hoy</div><div class="chat-nuevos">2 nuevos</div>');
+      l.insertAdjacentHTML('beforeend', '<div class="bubble out"><div class="yt-card">vídeo</div>https://youtu.be/x</div>'
+        + '<div class="bubble out"><div class="audio-b sonando buscando" data-dur="12"><button class="audio-play">⏸</button><div class="wave" role="slider" aria-label="a" aria-valuenow="3"><i class="on"></i><i></i></div><span class="audio-dur">0:03</span><span class="audio-vel">1,5×</span><span class="wave-dot"></span><audio data-enlazado="1"></audio></div></div>'
+        + '<div class="bubble in"><p>texto **negrita**</p></div>');
+      out.push('con marcas → ' + guardado());
+      out.push('sin cliente → ' + (function(){ const k = clienteActual; clienteActual = null; let x; try { guardarChat(); x = 'ok'; } catch (e) { x = 'EXC ' + e.message; } clienteActual = k; return x; })());
+      return out;
+    });
+    r.forEach(x => out.push(`guardar chat ${rol} ${x}`));
+    out.push(`errores guardar chat ${rol} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
   // entrada del cliente con su código (enterApp): móvil, ordenador, el equipo en la vista del cliente y modo servidor
   for (const [nom, opc, c] of ENTRADAS) {
     const ctx = await b.newContext(opc); const pg = await ctx.newPage(); const errs = [];

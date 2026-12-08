@@ -118,17 +118,14 @@ abrirVistaCliente = (function(orig){
 })(abrirVistaCliente);
 
 /* ---- lo pintado no se guarda en el chat (el cliente no lo ve) ---- */
-guardarChat = (function(orig){
-  return function(){
-    orig.apply(this, arguments);
-    const p = clienteActual && PLANES[clienteActual];
-    if (!p || typeof p.chat !== 'string' || p.chat.indexOf('dd-') < 0) return;
-    const t = document.createElement('template'); t.innerHTML = p.chat;
-    Array.prototype.forEach.call(t.content.querySelectorAll('.dd-x, .dd-tag, .dd-chip'), function(x){ x.remove(); });
-    Array.prototype.forEach.call(t.content.querySelectorAll('.dd-marca, .dd-flash'), function(x){ x.classList.remove('dd-marca', 'dd-flash'); });
-    p.chat = t.innerHTML;
-  };
-})(guardarChat);
+fsdTras('guardarChat', function(){
+  const p = clienteActual && PLANES[clienteActual];
+  if (!p || typeof p.chat !== 'string' || p.chat.indexOf('dd-') < 0) return;
+  const t = document.createElement('template'); t.innerHTML = p.chat;
+  Array.prototype.forEach.call(t.content.querySelectorAll('.dd-x, .dd-tag, .dd-chip'), function(x){ x.remove(); });
+  Array.prototype.forEach.call(t.content.querySelectorAll('.dd-marca, .dd-flash'), function(x){ x.classList.remove('dd-marca', 'dd-flash'); });
+  p.chat = t.innerHTML;
+});
 
 /* ---- lista de chats: «❓ Duda de Domingo» ---- */
 pintarChatsPro = (function(orig){

@@ -436,18 +436,14 @@ function puChatFechas(){
   }).observe(l, { childList: true });
 })();
 /* los separadores no se guardan en el chat */
-guardarChat = (function(orig){
-  return function(){
-    const r = orig.apply(this, arguments);
-    const p = clienteActual && PLANES[clienteActual];
-    if (p && typeof p.chat === 'string' && p.chat.indexOf('chat-dia') > -1) {
-      const t = document.createElement('template'); t.innerHTML = p.chat;
-      Array.prototype.forEach.call(t.content.querySelectorAll('.chat-dia'), function(x){ x.remove(); });
-      p.chat = t.innerHTML;
-    }
-    return r;
-  };
-})(guardarChat);
+fsdTras('guardarChat', function(){
+  const p = clienteActual && PLANES[clienteActual];
+  if (p && typeof p.chat === 'string' && p.chat.indexOf('chat-dia') > -1) {
+    const t = document.createElement('template'); t.innerHTML = p.chat;
+    Array.prototype.forEach.call(t.content.querySelectorAll('.chat-dia'), function(x){ x.remove(); });
+    p.chat = t.innerHTML;
+  }
+});
 /* la cabecera compacta y la barra principal también al volver a abrir un chat (la clase en-chat puede no cambiar) */
 fsdTras('goTo', function(){ try { puChatEsc(); pintarTabsPro(); } catch(e){} });
 fsdTras('showScreen', function(){ try { puChatEsc(); pintarTabsPro(); } catch(e){} });
@@ -486,18 +482,14 @@ function puMarcarNuevos(n){
   fsdTras('goTo', function(){ const n = fsdLlamada().puNuevos; if (n) setTimeout(function(){ puMarcarNuevos(n); }, 30); });
   fsdAntes('goTo', function(v){ try { fsdLlamada().puNuevos = v === 'chat' && !isCoachView() && typeof clChatSinLeer === 'function' && clienteActual ? clChatSinLeer(clienteActual) : 0; } catch(e){} });
 })();
-guardarChat = (function(orig){
-  return function(){
-    const r = orig.apply(this, arguments);
-    const p = clienteActual && PLANES[clienteActual];
-    if (p && typeof p.chat === 'string' && p.chat.indexOf('chat-nuevos') > -1) {
-      const t = document.createElement('template'); t.innerHTML = p.chat;
-      Array.prototype.forEach.call(t.content.querySelectorAll('.chat-nuevos'), function(x){ x.remove(); });
-      p.chat = t.innerHTML;
-    }
-    return r;
-  };
-})(guardarChat);
+fsdTras('guardarChat', function(){
+  const p = clienteActual && PLANES[clienteActual];
+  if (p && typeof p.chat === 'string' && p.chat.indexOf('chat-nuevos') > -1) {
+    const t = document.createElement('template'); t.innerHTML = p.chat;
+    Array.prototype.forEach.call(t.content.querySelectorAll('.chat-nuevos'), function(x){ x.remove(); });
+    p.chat = t.innerHTML;
+  }
+});
 function puBajarPintar(){
   const l = document.getElementById('chatList'), v = document.getElementById('view-chat'); if (!l || !v) return;
   let b = document.getElementById('chatBajar');
@@ -659,18 +651,14 @@ function puYtTarjetas(){
   let pend = false;
   new MutationObserver(function(){ if (pend) return; pend = true; requestAnimationFrame(function(){ pend = false; try { puYtTarjetas(); } catch(e){} }); }).observe(l, { childList: true, subtree: true });
 })();
-guardarChat = (function(orig){
-  return function(){
-    const r = orig.apply(this, arguments);
-    const p = clienteActual && PLANES[clienteActual];
-    if (p && typeof p.chat === 'string' && p.chat.indexOf('yt-card') > -1) {
-      const t = document.createElement('template'); t.innerHTML = p.chat;
-      Array.prototype.forEach.call(t.content.querySelectorAll('.yt-card'), function(x){ x.remove(); });
-      p.chat = t.innerHTML;
-    }
-    return r;
-  };
-})(guardarChat);
+fsdTras('guardarChat', function(){
+  const p = clienteActual && PLANES[clienteActual];
+  if (p && typeof p.chat === 'string' && p.chat.indexOf('yt-card') > -1) {
+    const t = document.createElement('template'); t.innerHTML = p.chat;
+    Array.prototype.forEach.call(t.content.querySelectorAll('.yt-card'), function(x){ x.remove(); });
+    p.chat = t.innerHTML;
+  }
+});
 
 /* Ficha: «Peso actual» y «Próxima revisión» aparte, arriba del todo (encima de Evolución y Sensaciones del día).
    En el ordenador van fuera de la tarjeta, encima de ella, en la columna izquierda. */
