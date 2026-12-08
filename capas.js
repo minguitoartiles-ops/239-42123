@@ -77,14 +77,11 @@ document.addEventListener('click', function(e){
 }, false);
 
 /* botón atrás del móvil (y Esc en el ordenador): primero la capa de más arriba */
-atrasDentroApp = (function(orig){
-  return function(){
-    const arriba = capaArriba();
-    if (arriba && arriba.id === 'obBienvenida') return orig.apply(this, arguments);   // el recorrido va paso a paso
-    if (arriba) return capaCerrar(arriba);
-    return orig.apply(this, arguments);
-  };
-})(atrasDentroApp);
+fsdAntes('atrasDentroApp', function(){
+  const arriba = capaArriba();
+  if (arriba && arriba.id === 'obBienvenida') return;   // el recorrido va paso a paso
+  if (arriba) { fsdLlamada().resultado = capaCerrar(arriba); return false; }
+});
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape' || e.defaultPrevented) return;
   const arriba = capaArriba(); if (!arriba) return;

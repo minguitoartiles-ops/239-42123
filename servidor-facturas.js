@@ -264,7 +264,7 @@ if (svActivo()) {
       return h.indexOf(m) > -1 ? h.replace(m, bloque + m) : h + bloque;
     };
   })(htmlAjustes);
-  atrasDentroApp = (function(orig){ return function(){ if (capaVisible('svFcMias')) { mjCerrarHoja('svFcMias'); return true; } return orig(); }; })(atrasDentroApp);
+  fsdAntes('atrasDentroApp', function(){ if (capaVisible('svFcMias')) { mjCerrarHoja('svFcMias'); fsdLlamada().resultado = true; return false; } });
 
   window.addEventListener('fsd:lista-servidor', function(){ svFcTraer(); svFcEscuchar(); });
   window.addEventListener('fsd:cliente-dentro', svFcTraer);

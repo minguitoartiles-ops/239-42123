@@ -182,10 +182,11 @@ async function recorridos(b, url) {
     for (const p of NAVEGAR[rol === 'cliente' ? 'cliente' : 'pro']) {
       const r = await pg.evaluate(({ p, ESTADO }) => {
         try {
-          if (p[0] === 'goTo') goTo(p[1], p[2]); else if (p[0] === 'volver') volverAtras(); else if (p[0] === 'atras') atrasDentroApp();
+          if (p[0] === 'goTo') goTo(p[1], p[2]); else if (p[0] === 'volver') volverAtras(); else if (p[0] === 'atras') window.__atrasR = atrasDentroApp();
           else if (p[0] === 'ficha') goToCliente(p[1]); else if (p[0] === 'tab') abrirTabPro(p[1]); else if (p[0] === 'vista') abrirVistaCliente(p[1]);
         } catch (e) { return 'EXC ' + e.message; }
-        return (new Function('return (' + ESTADO + ')()'))();
+        const est = (new Function('return (' + ESTADO + ')()'))();
+        return p[0] === 'atras' ? est + ' · contesta ' + String(window.__atrasR) : est;
       }, { p, ESTADO: ESTADO.toString() });
       out.push(`navegar ${rol} ${p.join(':')} → ${r}`);
       await pg.waitForTimeout(120);
@@ -289,6 +290,37 @@ async function recorridos(b, url) {
     await pg.waitForTimeout(1500);
     out.push(`entrada ${nom} → ${r1} || después: ` + await pg.evaluate(ESTADO_ENTRADA));
     out.push(`errores entrada ${nom} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
+  // «atrás» (atrasDentroApp, saneamiento 17): qué contesta (true/false) y adónde lleva en cada situación
+  for (const [rol, opc] of [['cliente', MOVIL], ['pro', MOVIL], ['pro-ordenador', ESCRITORIO(1440)]]) {
+    const { ctx, pg, errs } = await abrir(b, url, opc, rol === 'cliente' ? 'cliente' : 'pro');
+    const casos = rol === 'cliente'
+      ? [['en Hoy', () => { goTo('hoy', true); navHist = []; }], ['en Entreno', () => { goTo('entreno'); }], ['en Perfil sin historial', () => { goTo('perfil', true); navHist = []; }],
+         ['con el aviso de salir abierto', () => { goTo('hoy', true); navHist = []; atrasDentroApp(); }],
+         ['en la bienvenida, paso 2', () => { obAbrir(); obPaso = 1; obPintar(); }],
+         ['en la bienvenida, paso 1', () => { obAbrir(); obPaso = 0; obPintar(); }],
+         ['con un diálogo', () => { abrirDialogo({ titulo: '¿Seguro?', texto: 'x' }); }],
+         ['con mis facturas (servidor)', () => { const h = mjHoja('svFcMias'); h.innerHTML = '<div class="fsd-sheet">x</div>'; h.classList.add('show'); }]]
+      : [['en el panel', () => { abrirTabPro('clientes'); }], ['en Seguimientos', () => { abrirTabPro('segs'); }], ['en Ajustes', () => { abrirTabPro('ajustes'); }],
+         ['en Chats', () => { abrirTabPro('chats'); }], ['en la ficha', () => { goToCliente('cliA'); }], ['en la ficha, vista Entreno', () => { goToCliente('cliA'); abrirVistaCliente('entreno'); }],
+         ['con anular un pago (servidor)', () => { abrirTabPro('clientes'); const h = mjHoja('svPgAnular'); h.innerHTML = '<div class="fsd-sheet">x</div>'; h.classList.add('show'); }],
+         ['con la contraseña del profesional', () => { const e = document.getElementById('proPass'); if (e) e.classList.add('show'); }]];
+    for (const [nom, fn] of casos) {
+      const r = await pg.evaluate(({ fn, ESTADO }) => {
+        let antes = '', ret;
+        try { (new Function('return (' + fn + ')()'))(); antes = (new Function('return (' + ESTADO + ')()'))(); ret = atrasDentroApp(); } catch (e) { return 'EXC ' + e.message; }
+        const abiertas = Array.from(document.querySelectorAll('.fsd-overlay.show, .picker-overlay.show, #obBienvenida, .show[id]')).map(x => x.id).filter(Boolean).sort().join(',');
+        const res = 'contesta ' + String(ret) + ' · de ' + antes + ' a ' + (new Function('return (' + ESTADO + ')()'))() + ' · abiertas: ' + abiertas + ' · obPaso ' + (typeof obPaso !== 'undefined' ? obPaso : '-');
+        // dejarlo limpio para el siguiente caso
+        document.querySelectorAll('.fsd-overlay.show, .picker-overlay.show, .show[id]').forEach(x => { if (!/^(app|coachBar)$/.test(x.id)) x.classList.remove('show'); });
+        document.querySelectorAll('#obBienvenida').forEach(x => x.remove());
+        return res;
+      }, { fn: fn.toString(), ESTADO: ESTADO.toString() });
+      out.push(`atrás contesta ${rol} ${nom} → ${r}`);
+      await pg.waitForTimeout(150);
+    }
+    out.push(`errores atrás contesta ${rol} → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
   // panel del profesional (actualizarPanel, saneamiento 16): contadores, tarjetas, bajas, pagos, aviso de copia, notas y semanas

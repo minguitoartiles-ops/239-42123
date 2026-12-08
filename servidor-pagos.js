@@ -404,7 +404,7 @@ if (svActivo()) {
     }).catch(function(e){ toast(svMensaje(e, 'No se ha podido anular el pago')); })
       .finally(function(){ SV_PG.ocupado = false; if (b) b.disabled = false; });
   };
-  atrasDentroApp = (function(orig){ return function(){ if (capaVisible('svPgAnular')) { mjCerrarHoja('svPgAnular'); return true; } return orig(); }; })(atrasDentroApp);
+  fsdAntes('atrasDentroApp', function(){ if (capaVisible('svPgAnular')) { mjCerrarHoja('svPgAnular'); fsdLlamada().resultado = true; return false; } });
 
   /* ---------- facturas: llegan en el paso siguiente ---------- */
   ['prFactura', 'fcFacturarTodos', 'fcCrearDesdeForm', 'prImprimirFactura'].forEach(function(n){
