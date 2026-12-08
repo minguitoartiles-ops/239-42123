@@ -23,6 +23,9 @@ begin
   if (select auth.uid()) is null or privado.es_equipo() then
     return new;                                    -- servidor y equipo, sin cambios
   end if;
+  if new.semana !~ '^[0-9]{4}-W[0-9]{2}$' then
+    return new;                                    -- el formato lo rechaza la propia tabla
+  end if;
   if new.semana < privado.semana_de(current_date - 28) or new.semana > privado.semana_de(current_date + 7) then
     raise exception 'Solo se puede apuntar en las semanas cercanas' using errcode = '22023';
   end if;
