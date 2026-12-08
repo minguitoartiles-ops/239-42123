@@ -43,7 +43,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -124,7 +124,7 @@ jobs:
           export API_URL ANON_KEY SERVICE_ROLE_KEY LIMPIEZA_TOKEN
           deno test --allow-net --allow-env pruebas/funciones_test.ts
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: hashFiles('backend/package-lock.json') != ''
         with:
           node-version: 22
