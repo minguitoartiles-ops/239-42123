@@ -471,5 +471,7 @@ guardarTodo = (function(orig){
 })(guardarTodo);
 ['actualizarPanel', 'pintarListaClientes', 'pintarSegsResumen', 'datosChats', 'pintarChatsPro', 'pintarBadgeChats',
  'totalSinLeer', 'escMarcarElegido', 'clMarcarEnLista', 'exPintarFiltros', 'rutPintarLista', 'pintarAvatares', 'mtAplicar'].forEach(function(n){
-  if (typeof window[n] === 'function') window[n] = svSinBajas(window[n]);
+  if (typeof window[n] !== 'function') return;
+  window[n] = svSinBajas(window[n]);
+  window[n].__fsdCapaPermitida = true;   // envuelve la llamada entera (quita las bajas y las devuelve al acabar, ganchos incluidos): puede ir encima de los ganchos
 });

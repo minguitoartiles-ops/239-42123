@@ -61,5 +61,5 @@ function rutPintarLista(){
     s.textContent = '🏋️ Rutina: ' + r.corto;
   });
 }
-if (typeof pintarListaClientes === 'function') pintarListaClientes = (function(orig){ return function(){ const x = orig.apply(this, arguments); rutPintarLista(); return x; }; })(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){ rutPintarLista(); });
 if (typeof exPintarFiltros === 'function') exPintarFiltros = (function(orig){ return function(){ const x = orig.apply(this, arguments); rutPintarLista(); return x; }; })(exPintarFiltros);

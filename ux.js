@@ -890,8 +890,7 @@ guardarChat = function(){
   fsdTras('goTo', function(){ pintarAvatares(); });
   fsdTras('showScreen', function(r, id){ pintarAvatares(); });
   fsdTras('sendMsg', function(){ decorarChat(); });
-  const pl = pintarListaClientes;
-  pintarListaClientes = function(){ pl(); pintarAvatares(); };
+  fsdTras('pintarListaClientes', function(){ pintarAvatares(); });
 })();
 window.addEventListener('storage', function(e){ if (e.key === DB_KEY || e.key === FOTOS_KEY) { fotosCoachMem = null; pintarAvatares(); } });
 pintarAvatares();

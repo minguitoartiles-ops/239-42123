@@ -191,20 +191,17 @@ fsdAntes('showScreen', function(id){
 });
 fsdTras('goTo', function(){ if (coachActivo) escLayout(); });
 fsdTras('goToCliente', function(){ escAgruparFicha(); escMarcarElegido(); });
-pintarListaClientes = (function(orig){ return function(){ orig(); escMarcarElegido(); escBuscador(); }; })(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){ escMarcarElegido(); escBuscador(); });
 if (typeof pintarChatsPro === 'function') pintarChatsPro = (function(orig){ return function(){ orig(); escMarcarElegido(); }; })(pintarChatsPro);
 ESC_MQ.addEventListener ? ESC_MQ.addEventListener('change', escLayout) : ESC_MQ.addListener(escLayout);
 
 /* el menú lateral marca Pagos y Ajustes (en el móvil están dentro de «Más») */
-pintarTabsPro = (function(orig){
-  return function(){
-    orig();
-    if (!escActivo()) return;
-    const t = tabProActual;
-    const marca = { clientes: 'ctab-clientes', planes: 'ctab-planes', chats: 'ctab-chats', segs: 'ctab-segs', pagos: 'ctab-pagos', ajustes: 'ctab-ajustes', mas: 'ctab-ajustes' }[t];
-    Array.prototype.forEach.call(document.querySelectorAll('#coachTabs .tbi'), function(b){ b.classList.toggle('active', b.id === marca); });
-  };
-})(pintarTabsPro);
+fsdTras('pintarTabsPro', function(){
+  if (!escActivo()) return;
+  const t = tabProActual;
+  const marca = { clientes: 'ctab-clientes', planes: 'ctab-planes', chats: 'ctab-chats', segs: 'ctab-segs', pagos: 'ctab-pagos', ajustes: 'ctab-ajustes', mas: 'ctab-ajustes' }[t];
+  Array.prototype.forEach.call(document.querySelectorAll('#coachTabs .tbi'), function(b){ b.classList.toggle('active', b.id === marca); });
+});
 /* en el ordenador «Más» no existe: si se pide, va a Ajustes */
 fsdAntes('abrirTabPro', function(t){ if (t === 'mas' && escActivo()) fsdLlamada().args[0] = 'ajustes'; });
 atrasPorNiveles = (function(orig){

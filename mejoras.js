@@ -1024,23 +1024,20 @@ fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarSu
 fsdTras('goToCliente', function(){ pintarSuscripcionFicha(); });
 
 /* ---------- tarjeta del panel: estado del pago cuando requiere atención ---------- */
-pintarListaClientes = (function(orig){
-  return function(){
-    orig();
-    const claves = Object.keys(clientesData);
-    Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
-      const k = claves[i]; if (!k) return;
-      const viejo = card.querySelector('.kc-pago'); if (viejo) viejo.remove();
-      const e = estadoPago(clientesData[k]);
-      if (e.cod === 'sin' || (e.cod === 'ok' && e.acceso)) return;
-      const div = document.createElement('div');
-      div.className = 'kc-pago ' + (!e.acceso ? 'roj' : (e.cod === 'gracia' ? 'nar' : (e.cod === 'vencido' ? 'roj' : 'amb')));
-      div.textContent = (e.acceso ? '💳 ' : '🔒 ') + e.txt;
-      const pie = card.querySelector('.kc-pie');
-      if (pie) pie.parentNode.insertBefore(div, pie); else card.appendChild(div);
-    });
-  };
-})(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){
+  const claves = Object.keys(clientesData);
+  Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
+    const k = claves[i]; if (!k) return;
+    const viejo = card.querySelector('.kc-pago'); if (viejo) viejo.remove();
+    const e = estadoPago(clientesData[k]);
+    if (e.cod === 'sin' || (e.cod === 'ok' && e.acceso)) return;
+    const div = document.createElement('div');
+    div.className = 'kc-pago ' + (!e.acceso ? 'roj' : (e.cod === 'gracia' ? 'nar' : (e.cod === 'vencido' ? 'roj' : 'amb')));
+    div.textContent = (e.acceso ? '💳 ' : '🔒 ') + e.txt;
+    const pie = card.querySelector('.kc-pie');
+    if (pie) pie.parentNode.insertBefore(div, pie); else card.appendChild(div);
+  });
+});
 
 /* ---------- avisos automáticos (al abrir la app) ---------- */
 function revisarPagos(){
@@ -1347,14 +1344,11 @@ fsdAntes('abrirTabPro', function(t){
   const bd = document.querySelector('#view-coach-pagos .alta-body'); if (bd) bd.scrollTop = 0;
   return false;
 });
-pintarTabsPro = (function(orig){
-  return function(){
-    orig();
-    const b = document.getElementById('ctab-pagos');
-    if (b) b.classList.toggle('active', tabProActual === 'pagos');
-    pintarBadgePagos();
-  };
-})(pintarTabsPro);
+fsdTras('pintarTabsPro', function(){
+  const b = document.getElementById('ctab-pagos');
+  if (b) b.classList.toggle('active', tabProActual === 'pagos');
+  pintarBadgePagos();
+});
 actualizarPanel = (function(orig){ return function(){ orig(); pintarBadgePagos(); }; })(actualizarPanel);
 
 /* ---------- dar de baja / reactivar desde la ficha ---------- */
@@ -1426,16 +1420,13 @@ revisarPagos = (function(orig){
     try { orig(); } finally { Object.keys(guard).forEach(function(k){ clientesData[k] = guard[k]; }); }
   };
 })(revisarPagos);
-pintarListaClientes = (function(orig){
-  return function(){
-    orig();
-    const claves = Object.keys(clientesData);
-    Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
-      const d = clientesData[claves[i]];
-      card.classList.toggle('de-baja', mjEsBaja(d));
-    });
-  };
-})(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){
+  const claves = Object.keys(clientesData);
+  Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
+    const d = clientesData[claves[i]];
+    card.classList.toggle('de-baja', mjEsBaja(d));
+  });
+});
 pintarBadgePagos();
 actualizarPanel = (function(orig){
   return function(){ orig(); setTxt('statClientes', Object.keys(clientesData).filter(function(k){ return !mjEsBaja(clientesData[k]); }).length); };

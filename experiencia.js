@@ -349,7 +349,7 @@ function exAplicarFiltro(){
     c.classList.toggle('ex-oculto', fuera);
   });
 }
-pintarListaClientes = (function(orig){ return function(){ orig(); exPintarFiltros(); }; })(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){ exPintarFiltros(); });
 /* el aviso de copia se puede dejar para dentro de una semana */
 const EX_COPIA_KEY = 'fsd_copia_pospuesta';
 mjAvisoCopia = (function(orig){

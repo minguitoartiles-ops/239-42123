@@ -33,18 +33,14 @@
   });
 
   /* la pestaña marcada: Pagos cuando toca; en Ajustes o Recetas, la de origen */
-  pintarTabsPro = (function(orig){
-    return function(){
-      const r = orig.apply(this, arguments);
-      if (esEsc()) return r;
-      const t = tabProActual === 'tareas' ? null : (PESTANAS[tabProActual] ? tabProActual : origenAjustes);   /* «Mis tareas» no es una pestaña de la barra: no se marca ninguna */
-      Object.keys(PESTANAS).forEach(function(k){
-        const b = document.getElementById(PESTANAS[k]); if (b) b.classList.toggle('active', k === t);
-      });
-      const m = document.getElementById('ctab-mas'); if (m) m.classList.remove('active');
-      return r;
-    };
-  })(pintarTabsPro);
+  fsdTras('pintarTabsPro', function(){
+    if (esEsc()) return;
+    const t = tabProActual === 'tareas' ? null : (PESTANAS[tabProActual] ? tabProActual : origenAjustes);   /* «Mis tareas» no es una pestaña de la barra: no se marca ninguna */
+    Object.keys(PESTANAS).forEach(function(k){
+      const b = document.getElementById(PESTANAS[k]); if (b) b.classList.toggle('active', k === t);
+    });
+    const m = document.getElementById('ctab-mas'); if (m) m.classList.remove('active');
+  });
 
   /* atrás desde Ajustes o Recetas: a la pestaña de origen (antes iba a «Más») */
   atrasPorNiveles = (function(orig){

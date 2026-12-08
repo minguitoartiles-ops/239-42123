@@ -56,7 +56,8 @@ function arRecetas(){
   if (m) Array.prototype.forEach.call(m.querySelectorAll('.list-row'), function(x){ if (/Recetas para clientes/.test(x.textContent)) x.hidden = arRol() === 'entrenador'; });
 }
 fsdTras('entrarAlPanel', function(){ try { arRecetas(); arLimpiarFicha(); } catch(e){} });
-['pintarTabsPro', 'enPintarMas'].forEach(function(n){
+fsdTras('pintarTabsPro', function(){ try { arRecetas(); arLimpiarFicha(); } catch(e){} });
+['enPintarMas'].forEach(function(n){
   if (typeof window[n] !== 'function') return;
   const o = window[n]; window[n] = function(){ const x = o.apply(this, arguments); try { arRecetas(); arLimpiarFicha(); } catch(e){} return x; };
 });

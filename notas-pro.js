@@ -198,9 +198,7 @@
   atrasPorNiveles = (function(orig){
     return function(){ if (coachActivo && pantallaVisible() === 'view-coach-tareas') { abrirTabPro(origen); return; } return orig.apply(this, arguments); };
   })(atrasPorNiveles);
-  pintarTabsPro = (function(orig){
-    return function(){ const r = orig.apply(this, arguments); try { botonMenu(); botonesCabecera(); } catch(e){} return r; };
-  })(pintarTabsPro);
+  fsdTras('pintarTabsPro', function(){ try { botonMenu(); botonesCabecera(); } catch(e){} });
 
   /* ---------- cuándo ---------- */
   actualizarPanel = (function(orig){

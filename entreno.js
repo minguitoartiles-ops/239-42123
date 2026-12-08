@@ -896,18 +896,15 @@ fsdAntes('abrirTabPro', function(t){
   const bd = document.querySelector('#view-coach-' + t + ' .alta-body'); if (bd) bd.scrollTop = 0;
   return false;
 });
-pintarTabsPro = (function(orig){
-  return function(){
-    orig();
-    enPintarTabRol();
-    const t = tabProActual;
-    const marca = { planes: 'ctab-planes', mas: 'ctab-mas', pagos: 'ctab-mas', ajustes: 'ctab-mas' }[t];
-    ['ctab-planes', 'ctab-mas'].forEach(function(id){ const b = document.getElementById(id); if (b) b.classList.toggle('active', id === marca); });
-    if (marca === 'ctab-mas') ['ctab-pagos', 'ctab-ajustes'].forEach(function(id){ const b = document.getElementById(id); if (b) b.classList.remove('active'); });
-    const np = document.getElementById('ctabPagosN'), nm = document.getElementById('ctabMasN');
-    if (np && nm) { nm.hidden = np.hidden; nm.textContent = np.textContent; }
-  };
-})(pintarTabsPro);
+fsdTras('pintarTabsPro', function(){
+  enPintarTabRol();
+  const t = tabProActual;
+  const marca = { planes: 'ctab-planes', mas: 'ctab-mas', pagos: 'ctab-mas', ajustes: 'ctab-mas' }[t];
+  ['ctab-planes', 'ctab-mas'].forEach(function(id){ const b = document.getElementById(id); if (b) b.classList.toggle('active', id === marca); });
+  if (marca === 'ctab-mas') ['ctab-pagos', 'ctab-ajustes'].forEach(function(id){ const b = document.getElementById(id); if (b) b.classList.remove('active'); });
+  const np = document.getElementById('ctabPagosN'), nm = document.getElementById('ctabMasN');
+  if (np && nm) { nm.hidden = np.hidden; nm.textContent = np.textContent; }
+});
 fsdTras('entrarAlPanel', function(){ enPintarTabRol(); pintarTabsPro(); });
 /* atrás: Pagos y Ajustes vuelven a «Más»; el plan abierto desde la pestaña vuelve a ella */
 atrasPorNiveles = (function(orig){
