@@ -230,42 +230,39 @@ function puntuacionCliente(k, i){
 function nivelPuntuacion(p){ return p < 35 ? 1 : (p < 55 ? 2 : (p < 70 ? 3 : (p < 85 ? 4 : 5))); }
 
 /* tarjetas de la pestaña Clientes con los datos que importan */
-pintarListaClientes = (function(orig){
-  return function(){
-    orig();
-    const cont = document.getElementById('listaClientes');
-    if (!cont) return;
-    const rol = coachActivo ? coachActivo.rol : null;
-    const pend = coachActivo ? sinLeerDe(clavePro(coachActivo.u)) : {};
-    const claves = Object.keys(clientesData);
-    Array.prototype.forEach.call(cont.querySelectorAll('.cliente-card'), function(card, idx){
-      const k = claves[idx];
-      if (!k) return;
-      const segs = SEGUIMIENTOS[k] || [];
-      const r = segs[0];
-      const p = puntuacionCliente(k, 0);
-      const pAnt = puntuacionCliente(k, 1);
-      let flecha = '';
-      if (p && pAnt) { const df = p.total - pAnt.total; flecha = df >= 3 ? '↑' : (df <= -3 ? '↓' : '='); }
-      const msgs = pend[k] || 0;
-      const celda = function(cls, lbl, val, extra){ return '<div class="kc ' + cls + '"><span class="kc-l">' + lbl + '</span><span class="kc-v">' + val + (extra || '') + '</span></div>'; };
-      const ent = r && numDe(r.e) != null ? esc(r.e) + '<small>/10</small>' : '—';
-      const nut = r && numDe(r.n) != null ? esc(r.n) + '<small>/10</small>' : '—';
-      const punt = p
-        ? '<div class="kc kc-punt v-n' + nivelPuntuacion(p.total) + '"><span class="kc-l">Global</span><span class="kc-v"><b class="v' + nivelPuntuacion(p.total) + '">' + p.total + '</b><small>/100</small>' + (flecha ? ' <i title="Frente al seguimiento anterior">' + flecha + '</i>' : '') + '</span></div>'
-        : '<div class="kc kc-punt"><span class="kc-l">Global</span><span class="kc-v">—</span></div>';
-      const grid = punt
-        + celda('kc-ent' + (rol === 'entrenador' ? ' dest' : ''), 'Entreno', ent)
-        + celda('kc-nut' + (rol === 'dietista' ? ' dest' : ''), 'Nutrición', nut)
-        + celda('kc-msgs' + (msgs ? ' hay' : ''), 'Mensajes', msgs ? '<b>' + msgs + '</b><small> sin leer</small>' : '0');
-      const g = card.querySelector('.kc-grid');
-      if (g) g.innerHTML = grid;
-      const pie = card.querySelector('.kc-pie');
-      if (pie) pie.innerHTML = '<span>📋 Último seguimiento: ' + (r ? haceTxt(diasDesde(r.fecha)) : 'ninguno') + '</span>'
-        + (p && p.partes.evol != null ? '<span class="kc-evo">Evolución ' + Math.round(p.partes.evol * 100) + '/100</span>' : '');
-    });
-  };
-})(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){
+  const cont = document.getElementById('listaClientes');
+  if (!cont) return;
+  const rol = coachActivo ? coachActivo.rol : null;
+  const pend = coachActivo ? sinLeerDe(clavePro(coachActivo.u)) : {};
+  const claves = Object.keys(clientesData);
+  Array.prototype.forEach.call(cont.querySelectorAll('.cliente-card'), function(card, idx){
+    const k = claves[idx];
+    if (!k) return;
+    const segs = SEGUIMIENTOS[k] || [];
+    const r = segs[0];
+    const p = puntuacionCliente(k, 0);
+    const pAnt = puntuacionCliente(k, 1);
+    let flecha = '';
+    if (p && pAnt) { const df = p.total - pAnt.total; flecha = df >= 3 ? '↑' : (df <= -3 ? '↓' : '='); }
+    const msgs = pend[k] || 0;
+    const celda = function(cls, lbl, val, extra){ return '<div class="kc ' + cls + '"><span class="kc-l">' + lbl + '</span><span class="kc-v">' + val + (extra || '') + '</span></div>'; };
+    const ent = r && numDe(r.e) != null ? esc(r.e) + '<small>/10</small>' : '—';
+    const nut = r && numDe(r.n) != null ? esc(r.n) + '<small>/10</small>' : '—';
+    const punt = p
+      ? '<div class="kc kc-punt v-n' + nivelPuntuacion(p.total) + '"><span class="kc-l">Global</span><span class="kc-v"><b class="v' + nivelPuntuacion(p.total) + '">' + p.total + '</b><small>/100</small>' + (flecha ? ' <i title="Frente al seguimiento anterior">' + flecha + '</i>' : '') + '</span></div>'
+      : '<div class="kc kc-punt"><span class="kc-l">Global</span><span class="kc-v">—</span></div>';
+    const grid = punt
+      + celda('kc-ent' + (rol === 'entrenador' ? ' dest' : ''), 'Entreno', ent)
+      + celda('kc-nut' + (rol === 'dietista' ? ' dest' : ''), 'Nutrición', nut)
+      + celda('kc-msgs' + (msgs ? ' hay' : ''), 'Mensajes', msgs ? '<b>' + msgs + '</b><small> sin leer</small>' : '0');
+    const g = card.querySelector('.kc-grid');
+    if (g) g.innerHTML = grid;
+    const pie = card.querySelector('.kc-pie');
+    if (pie) pie.innerHTML = '<span>📋 Último seguimiento: ' + (r ? haceTxt(diasDesde(r.fecha)) : 'ninguno') + '</span>'
+      + (p && p.partes.evol != null ? '<span class="kc-evo">Evolución ' + Math.round(p.partes.evol * 100) + '/100</span>' : '');
+  });
+});
 actualizarPanel();
 
 /* Cliente en «Hoy»: el atrás del móvil pregunta antes de salir a la pantalla de acceso */
@@ -514,21 +511,18 @@ function lineaSensTarjeta(k){
   const n = sensSinVer(k).length;
   return '<div class="kc-sens">' + partes.join('') + (n ? '<b class="kc-sens-n">' + n + ' nueva' + (n > 1 ? 's' : '') + '</b>' : '') + '</div>';
 }
-pintarListaClientes = (function(orig){
-  return function(){
-    orig();
-    const claves = Object.keys(clientesData);
-    Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
-      const k = claves[i]; if (!k) return;
-      const viejo = card.querySelector('.kc-sens'); if (viejo) viejo.remove();
-      const html = lineaSensTarjeta(k);
-      if (!html) return;
-      const pie = card.querySelector('.kc-pie');
-      const tmp = document.createElement('div'); tmp.innerHTML = html;
-      if (pie) pie.parentNode.insertBefore(tmp.firstChild, pie); else card.appendChild(tmp.firstChild);
-    });
-  };
-})(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){
+  const claves = Object.keys(clientesData);
+  Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
+    const k = claves[i]; if (!k) return;
+    const viejo = card.querySelector('.kc-sens'); if (viejo) viejo.remove();
+    const html = lineaSensTarjeta(k);
+    if (!html) return;
+    const pie = card.querySelector('.kc-pie');
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    if (pie) pie.parentNode.insertBefore(tmp.firstChild, pie); else card.appendChild(tmp.firstChild);
+  });
+});
 function pintarSensFicha(){
   const k = clienteActual;
   const v = document.getElementById('view-coach-cliente');
@@ -909,9 +903,7 @@ function colorearTarjetasClientes(){
     if (msg) msg.classList.toggle('v-n1', msg.classList.contains('hay'));
   });
 }
-pintarListaClientes = (function(orig){
-  return function(){ orig(); colorearTarjetasClientes(); };
-})(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){ colorearTarjetasClientes(); });
 actualizarPanel();
 
 /* =========================================================
@@ -1042,14 +1034,11 @@ fsdAntes('abrirTabPro', function(t){
   const bd = document.querySelector('#view-coach-chats .alta-body'); if (bd) bd.scrollTop = 0;
   return false;
 });
-pintarTabsPro = (function(orig){
-  return function(){
-    orig();
-    const b = document.getElementById('ctab-chats');
-    if (b) b.classList.toggle('active', tabProActual === 'chats');
-    pintarBadgeChats();
-  };
-})(pintarTabsPro);
+fsdTras('pintarTabsPro', function(){
+  const b = document.getElementById('ctab-chats');
+  if (b) b.classList.toggle('active', tabProActual === 'chats');
+  pintarBadgeChats();
+});
 /* registrar la hora de cada mensaje (texto, fotos y notas de voz) */
 fsdTras('sendMsg', function(){ const c = fsdLlamada(); if (c.ppT && c.ppK) registrarMensaje(c.ppK, !c.ppCoach, c.ppT); });
 fsdAntes('sendMsg', function(){ const c = fsdLlamada(); c.ppT = (document.getElementById('chatInput').value || '').trim(); c.ppK = clienteActual; c.ppCoach = isCoachView(); });

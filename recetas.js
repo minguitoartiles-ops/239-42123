@@ -74,14 +74,11 @@ fsdAntes('abrirTabPro', function(t){
   const bd = document.querySelector('#view-coach-recetas .alta-body'); if (bd) bd.scrollTop = 0;
   return false;
 });
-pintarTabsPro = (function(orig){
-  return function(){
-    orig();
-    const b = document.getElementById('ctab-recetas'); if (!b) return;
-    if (typeof escActivo === 'function' && escActivo()) { b.classList.toggle('active', tabProActual === 'recetas'); }
-    else { b.classList.remove('active'); const m = document.getElementById('ctab-mas'); if (m && tabProActual === 'recetas') m.classList.add('active'); }
-  };
-})(pintarTabsPro);
+fsdTras('pintarTabsPro', function(){
+  const b = document.getElementById('ctab-recetas'); if (!b) return;
+  if (typeof escActivo === 'function' && escActivo()) { b.classList.toggle('active', tabProActual === 'recetas'); }
+  else { b.classList.remove('active'); const m = document.getElementById('ctab-mas'); if (m && tabProActual === 'recetas') m.classList.add('active'); }
+});
 atrasPorNiveles = (function(orig){
   return function(){ if (coachActivo && pantallaVisible() === 'view-coach-recetas') { abrirTabPro('mas'); return; } orig(); };
 })(atrasPorNiveles);

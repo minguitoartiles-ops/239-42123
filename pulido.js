@@ -296,18 +296,14 @@ pick = (function(orig){
   };
 })(pick);
 /* chat 2 · móvil del profesional: en el chat de un cliente se mantiene la barra principal (Chats marcado) */
-pintarTabsPro = (function(orig){
-  return function(){
-    const r = orig.apply(this, arguments);
-    const nav = document.getElementById('coachTabs');
-    const en = document.documentElement.classList.contains('chat-pro-movil') && pantallaVisible() === 'app';
-    if (nav && en) {
-      nav.hidden = false;
-      Array.prototype.forEach.call(nav.querySelectorAll('.tbi'), function(b){ b.classList.toggle('active', b.id === 'ctab-chats'); });
-    }
-    return r;
-  };
-})(pintarTabsPro);
+fsdTras('pintarTabsPro', function(){
+  const nav = document.getElementById('coachTabs');
+  const en = document.documentElement.classList.contains('chat-pro-movil') && pantallaVisible() === 'app';
+  if (nav && en) {
+    nav.hidden = false;
+    Array.prototype.forEach.call(nav.querySelectorAll('.tbi'), function(b){ b.classList.toggle('active', b.id === 'ctab-chats'); });
+  }
+});
 fsdAntes('abrirTabPro', function(){
   if (pantallaVisible() === 'app' && isCoachView()) { try { backToCliente(); } catch(e){} }   // sale del cliente guardando, como «Volver»
 });
@@ -1091,7 +1087,7 @@ function puTarjetasSimples(){
 }
 document.addEventListener('DOMContentLoaded', function(){
   if (typeof pintarListaClientes !== 'function') return;
-  pintarListaClientes = (function(orig){ return function(){ const r = orig.apply(this, arguments); try { puTarjetasSimples(); } catch(e){} return r; }; })(pintarListaClientes);
+  fsdTras('pintarListaClientes', function(){ try { puTarjetasSimples(); } catch(e){} });
   try { puTarjetasSimples(); } catch(e){}
 });
 

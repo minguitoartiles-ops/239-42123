@@ -562,29 +562,26 @@ function nuPintarFicha(){
 }
 fsdTras('goToCliente', function(){ nuPintarFicha(); });
 fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') nuPintarFicha(); });
-pintarListaClientes = (function(orig){
-  return function(){
-    orig();
-    if (!coachActivo || coachActivo.rol !== 'dietista') return;
-    const claves = Object.keys(clientesData);
-    Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
-      const k = claves[i]; if (!k) return;
-      const viejo = card.querySelector('.kc-nutri'); if (viejo) viejo.remove();
-      const r = nuResumenCliente(k), d = clientesData[k];
-      const div = document.createElement('div');
-      div.className = 'kc-nutri';
-      const al = d.alergias && d.alergias.items ? Object.keys(d.alergias.items).length : 0;
-      div.innerHTML = r.obj
-        ? '🍽️ <b>' + fmtMil(Math.round(r.obj.kcal)) + ' kcal</b> · P ' + Math.round(r.obj.p) + ' · C ' + Math.round(r.obj.c) + ' · G ' + Math.round(r.obj.f) + ' · ' + r.comidas.length + (r.comidas.length === 1 ? ' comida' : ' comidas')
-          + (al ? ' · <span class="kc-al">⚠️ ' + al + '</span>' : '')
-        : '🍽️ <span class="kc-pend">Plan nutricional sin preparar</span>' + (al ? ' · <span class="kc-al">⚠️ ' + al + '</span>' : '');
-      div.onclick = function(e){ e.stopPropagation(); goToCliente(k); goToPlanCoach(); };
-      div.setAttribute('role', 'button'); div.title = 'Abrir el plan nutricional';
-      const grid = card.querySelector('.kc-grid');
-      if (grid) grid.parentNode.insertBefore(div, grid.nextSibling); else card.appendChild(div);
-    });
-  };
-})(pintarListaClientes);
+fsdTras('pintarListaClientes', function(){
+  if (!coachActivo || coachActivo.rol !== 'dietista') return;
+  const claves = Object.keys(clientesData);
+  Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
+    const k = claves[i]; if (!k) return;
+    const viejo = card.querySelector('.kc-nutri'); if (viejo) viejo.remove();
+    const r = nuResumenCliente(k), d = clientesData[k];
+    const div = document.createElement('div');
+    div.className = 'kc-nutri';
+    const al = d.alergias && d.alergias.items ? Object.keys(d.alergias.items).length : 0;
+    div.innerHTML = r.obj
+      ? '🍽️ <b>' + fmtMil(Math.round(r.obj.kcal)) + ' kcal</b> · P ' + Math.round(r.obj.p) + ' · C ' + Math.round(r.obj.c) + ' · G ' + Math.round(r.obj.f) + ' · ' + r.comidas.length + (r.comidas.length === 1 ? ' comida' : ' comidas')
+        + (al ? ' · <span class="kc-al">⚠️ ' + al + '</span>' : '')
+      : '🍽️ <span class="kc-pend">Plan nutricional sin preparar</span>' + (al ? ' · <span class="kc-al">⚠️ ' + al + '</span>' : '');
+    div.onclick = function(e){ e.stopPropagation(); goToCliente(k); goToPlanCoach(); };
+    div.setAttribute('role', 'button'); div.title = 'Abrir el plan nutricional';
+    const grid = card.querySelector('.kc-grid');
+    if (grid) grid.parentNode.insertBefore(div, grid.nextSibling); else card.appendChild(div);
+  });
+});
 actualizarPanel();
 
 /* ---------- alimentos propios: revisar que los macros sean creíbles para 100 g (v0.59.2) ---------- */
