@@ -134,23 +134,20 @@ function cmPintarReply(){
   bar.innerHTML = '<div class="cm-reply-t"><b>Respondiendo a ' + esc(cmReply.quien) + '</b><span>' + esc(cmReply.vista) + '</span></div><button type="button" aria-label="Cancelar la respuesta">✕</button>';
   bar.querySelector('button').onclick = function(){ cmReply = null; cmPintarReply(); };
 }
-sendMsg = (function(orig){
-  return function(){
-    const rp = cmReply, txt = ((document.getElementById('chatInput') || {}).value || '').trim(), antes = ddBurbujas().length;
-    const r = orig.apply(this, arguments);
-    if (rp && txt) {
-      const b = ddBurbujas()[antes];
-      if (b) {
-        const q = document.createElement('div'); q.className = 'rp-q'; q.dataset.n = rp.n; q.dataset.t = rp.t;
-        q.innerHTML = '<b>' + esc(rp.quien) + '</b><span>' + esc(rp.vista) + '</span>';
-        const s = b.querySelector('.sender'); if (s) s.insertAdjacentElement('afterend', q); else b.insertBefore(q, b.firstChild);
-        cmGuardar();
-      }
+fsdTras('sendMsg', function(){
+  const c = fsdLlamada(), rp = c.cmRp;
+  if (rp && c.cmTxt) {
+    const b = ddBurbujas()[c.cmAntes];
+    if (b) {
+      const q = document.createElement('div'); q.className = 'rp-q'; q.dataset.n = rp.n; q.dataset.t = rp.t;
+      q.innerHTML = '<b>' + esc(rp.quien) + '</b><span>' + esc(rp.vista) + '</span>';
+      const s = b.querySelector('.sender'); if (s) s.insertAdjacentElement('afterend', q); else b.insertBefore(q, b.firstChild);
+      cmGuardar();
     }
-    if (rp) { cmReply = null; cmPintarReply(); }
-    return r;
-  };
-})(sendMsg);
+  }
+  if (rp) { cmReply = null; cmPintarReply(); }
+});
+fsdAntes('sendMsg', function(){ const c = fsdLlamada(); c.cmRp = cmReply; c.cmTxt = ((document.getElementById('chatInput') || {}).value || '').trim(); c.cmAntes = ddBurbujas().length; });
 document.addEventListener('click', function(e){
   const q = e.target.closest && e.target.closest('#chatList .rp-q'); if (!q) return;
   const bs = ddBurbujas(), n = +q.dataset.n;

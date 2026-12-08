@@ -190,12 +190,7 @@ function mtAplicar(){
 if (typeof escLayout === 'function') escLayout = (function(orig){
   return function(){ const r = orig.apply(this, arguments); try { mtAplicar(); } catch(e){} return r; };
 })(escLayout);
-abrirTabPro = (function(orig){
-  return function(t){
-    mtOrigen = t === 'segs' ? 'segs' : (t === 'planes' ? 'planes' : null);
-    return orig.apply(this, arguments);
-  };
-})(abrirTabPro);
+fsdAntes('abrirTabPro', function(t){ mtOrigen = t === 'segs' ? 'segs' : (t === 'planes' ? 'planes' : null); });
 /* desde la pestaña Seguimientos o Entrenamientos/Nutrición: se recuerda el apartado */
 if (typeof abrirSegsCliente === 'function') abrirSegsCliente = (function(orig){
   return function(){ if (mtActiva()) mtOrigen = 'segs'; return orig.apply(this, arguments); };

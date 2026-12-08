@@ -182,17 +182,13 @@ pintarNotisCoach = function(){ pintarCampanas(); };
    ========================================================= */
 
 /* Mensajes de texto */
-sendMsg = (function(orig){
-  return function(){
-    const t = (document.getElementById('chatInput').value || '').trim();
-    const coach = isCoachView();
-    const k = clienteActual;
-    orig();
-    if (!t || !k || !clientesData[k]) return;
-    if (coach && coachActivo) crearAviso(claveCliente(k), 'mensajes', 'Mensaje de ' + coachActivo.u, recortar(t), { vista: 'chat' });
-    else if (!coach) avisarPros('mensajes', 'Mensaje de ' + clientesData[k].nombre, recortar(t), { cliente: k, vista: 'chat' });
-  };
-})(sendMsg);
+fsdTras('sendMsg', function(){
+  const c = fsdLlamada(), t = c.av1T, k = c.av1K, coach = c.av1Coach;
+  if (!t || !k || !clientesData[k]) return;
+  if (coach && coachActivo) crearAviso(claveCliente(k), 'mensajes', 'Mensaje de ' + coachActivo.u, recortar(t), { vista: 'chat' });
+  else if (!coach) avisarPros('mensajes', 'Mensaje de ' + clientesData[k].nombre, recortar(t), { cliente: k, vista: 'chat' });
+});
+fsdAntes('sendMsg', function(){ const c = fsdLlamada(); c.av1T = (document.getElementById('chatInput').value || '').trim(); c.av1Coach = isCoachView(); c.av1K = clienteActual; });
 /* Fotos y notas de voz */
 meterEnChat = (function(orig){
   return function(b){
@@ -421,14 +417,8 @@ function sumarSinLeer(k){
   COACHES.forEach(function(c){ const s = sinLeerDe(clavePro(c.u)); s[k] = (s[k] || 0) + 1; });
   guardarAvisos();
 }
-sendMsg = (function(orig){
-  return function(){
-    const t = (document.getElementById('chatInput').value || '').trim();
-    const k = clienteActual, coach = isCoachView();
-    orig();
-    if (t && k && !coach) sumarSinLeer(k);
-  };
-})(sendMsg);
+fsdTras('sendMsg', function(){ const c = fsdLlamada(); if (c.av2T && c.av2K && !c.av2Coach) sumarSinLeer(c.av2K); });
+fsdAntes('sendMsg', function(){ const c = fsdLlamada(); c.av2T = (document.getElementById('chatInput').value || '').trim(); c.av2K = clienteActual; c.av2Coach = isCoachView(); });
 meterEnChat = (function(orig){
   return function(b){ orig(b); if (clienteActual && !isCoachView()) sumarSinLeer(clienteActual); };
 })(meterEnChat);

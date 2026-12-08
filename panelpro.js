@@ -1048,16 +1048,16 @@ function abrirChatPro(k){
   goToCliente(k);
   verConversacion();
 }
-abrirTabPro = (function(orig){
-  return function(t){
-    if (t !== 'chats') { orig(t); pintarBadgeChats(); return; }
-    tabProActual = 'chats';
-    navDir = 'tab';
-    try { pintarChatsPro(); showScreen('view-coach-chats'); } finally { navDir = null; }
-    pintarTabsPro();
-    const bd = document.querySelector('#view-coach-chats .alta-body'); if (bd) bd.scrollTop = 0;
-  };
-})(abrirTabPro);
+fsdTras('abrirTabPro', function(){ pintarBadgeChats(); });   // registrado antes que su «antes»: si este abre Chats, no corre
+fsdAntes('abrirTabPro', function(t){
+  if (t !== 'chats') return;
+  tabProActual = 'chats';
+  navDir = 'tab';
+  try { pintarChatsPro(); showScreen('view-coach-chats'); } finally { navDir = null; }
+  pintarTabsPro();
+  const bd = document.querySelector('#view-coach-chats .alta-body'); if (bd) bd.scrollTop = 0;
+  return false;
+});
 pintarTabsPro = (function(orig){
   return function(){
     orig();
@@ -1067,14 +1067,8 @@ pintarTabsPro = (function(orig){
   };
 })(pintarTabsPro);
 /* registrar la hora de cada mensaje (texto, fotos y notas de voz) */
-sendMsg = (function(orig){
-  return function(){
-    const t = (document.getElementById('chatInput').value || '').trim();
-    const k = clienteActual, coach = isCoachView();
-    orig();
-    if (t && k) registrarMensaje(k, !coach, t);
-  };
-})(sendMsg);
+fsdTras('sendMsg', function(){ const c = fsdLlamada(); if (c.ppT && c.ppK) registrarMensaje(c.ppK, !c.ppCoach, c.ppT); });
+fsdAntes('sendMsg', function(){ const c = fsdLlamada(); c.ppT = (document.getElementById('chatInput').value || '').trim(); c.ppK = clienteActual; c.ppCoach = isCoachView(); });
 meterEnChat = (function(orig){
   return function(b){
     orig(b);

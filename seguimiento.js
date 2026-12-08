@@ -207,7 +207,7 @@ tarjetaSeguimiento = (function(orig){
     if (r && r.fotos && r.fotos.length) {
       const f = '<div class="sg-fotos-res">' + r.fotos.map(function(x){
         const n = (SG_FOTO_POS.filter(function(p){ return p[0] === x.pos; })[0] || [0, 'Foto'])[1];
-        return '<button type="button" class="sg-fr" onclick="sgFotoAmpliar(\'' + x.id + '\',\'' + n + '\')"><img alt="' + n + '" data-foto="' + x.id + '"><span>' + n + '</span></button>';
+        return '<button type="button" class="sg-fr" onclick="sgFotoAmpliar(\'' + fsdEscJs(x.id) + '\',\'' + fsdEscJs(n) + '\')"><img alt="' + fsdEsc(n) + '" data-foto="' + fsdEsc(x.id) + '"><span>' + fsdEsc(n) + '</span></button>';
       }).join('') + '</div>';
       h = h.replace(/<\/div>$/, f + '</div>');
       setTimeout(sgFotosCargar, 0);
@@ -249,7 +249,7 @@ function sgPintarFotosFicha(){
   const celda = function(x, lbl){
     if (!x) return '<div class="ff-c"><div class="ff-vacio">Aún sin foto nueva</div><small>' + lbl + '</small></div>';
     const peso = x.r.med && x.r.med.peso != null ? ' · ' + fmtNum(x.r.med.peso) + ' kg' : '';
-    return '<button type="button" class="ff-c" onclick="sgFotoAmpliar(\'' + x.f.id + '\',\'' + lbl + ' · ' + fechaCorta(x.r.fecha) + '\')"><img alt="" data-foto="' + x.f.id + '"><small>' + lbl + ' · ' + fechaCorta(x.r.fecha) + esc(peso) + '</small></button>';
+    return '<button type="button" class="ff-c" onclick="sgFotoAmpliar(\'' + fsdEscJs(x.f.id) + '\',\'' + fsdEscJs(lbl + ' · ' + fechaCorta(x.r.fecha)) + '\')"><img alt="" data-foto="' + fsdEsc(x.f.id) + '"><small>' + lbl + ' · ' + fechaCorta(x.r.fecha) + esc(peso) + '</small></button>';
   };
   c.innerHTML = '<div class="alta-label">📸 Antes / Ahora</div><div class="ff-lista">' + d.map(function(x){
     return '<div class="ff-pos"><b>' + x.n + '</b><div class="ff-par">' + celda(x.a, 'Antes') + celda(x.z, 'Ahora') + '</div></div>';

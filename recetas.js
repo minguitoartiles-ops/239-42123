@@ -66,18 +66,14 @@ PANTALLAS_CON_TABS.push('view-coach-recetas');
   b.innerHTML = '<span class="tbi-emo" aria-hidden="true">🍲</span><span class="tl-largo">RECETAS</span><span class="tl-corto">RECETAS</span>';
   if (nav) nav.insertBefore(b, pagos || null);
 })();
-abrirTabPro = (function(orig){
-  return function(t){
-    if (t === 'recetas') {
-      tabProActual = 'recetas'; navDir = 'tab';
-      try { rcPintarLista(); showScreen('view-coach-recetas'); } finally { navDir = null; }
-      pintarTabsPro();
-      const bd = document.querySelector('#view-coach-recetas .alta-body'); if (bd) bd.scrollTop = 0;
-      return;
-    }
-    orig(t);
-  };
-})(abrirTabPro);
+fsdAntes('abrirTabPro', function(t){
+  if (t !== 'recetas') return;
+  tabProActual = 'recetas'; navDir = 'tab';
+  try { rcPintarLista(); showScreen('view-coach-recetas'); } finally { navDir = null; }
+  pintarTabsPro();
+  const bd = document.querySelector('#view-coach-recetas .alta-body'); if (bd) bd.scrollTop = 0;
+  return false;
+});
 pintarTabsPro = (function(orig){
   return function(){
     orig();

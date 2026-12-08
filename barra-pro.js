@@ -25,17 +25,12 @@
   });
 
   /* Ajustes y Recetas recuerdan la pestaña de origen para volver a ella */
-  abrirTabPro = (function(orig){
-    return function(t){
-      if (!esEsc()) {
-        if (t === 'mas') t = 'ajustes';                              // nadie llega ya a «Más» en el móvil
-        if ((t === 'ajustes' || t === 'recetas') && PESTANAS[tabProActual]) origenAjustes = tabProActual;
-      }
-      const r = orig.call(this, t);
-      if (!esEsc()) pintarTabsPro();                                  // otras capas desmarcan Pagos después de pintar
-      return r;
-    };
-  })(abrirTabPro);
+  fsdTras('abrirTabPro', function(){ if (!esEsc()) pintarTabsPro(); });   // otras capas desmarcan Pagos después de pintar
+  fsdAntes('abrirTabPro', function(t){
+    if (esEsc()) return;
+    if (t === 'mas') t = fsdLlamada().args[0] = 'ajustes';            // nadie llega ya a «Más» en el móvil
+    if ((t === 'ajustes' || t === 'recetas') && PESTANAS[tabProActual]) origenAjustes = tabProActual;
+  });
 
   /* la pestaña marcada: Pagos cuando toca; en Ajustes o Recetas, la de origen */
   pintarTabsPro = (function(orig){

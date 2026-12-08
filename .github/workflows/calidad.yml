@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -66,7 +66,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -84,6 +84,12 @@ jobs:
       - name: Recorrer las pantallas
         working-directory: pruebas/herramientas
         run: node pantallas.cjs ../..
+
+      # 8/12/2026 · auditoría de seguridad: trampas de código en lo que escribe un cliente; falla si alguna se ejecuta
+      - name: Prueba de inyección de código
+        if: always()
+        working-directory: pruebas/herramientas
+        run: node inyeccion.cjs ../..
 
       - name: Guardar las capturas
         if: always()
@@ -114,7 +120,7 @@ jobs:
           path: _antes
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 

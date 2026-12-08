@@ -86,7 +86,7 @@ select lives_ok($$ insert into public.mensajes (cliente_id, lado, texto)
                    values ('00000000-0000-0000-0000-0000000000c2', 'out', 'Ya he pagado') $$,
   'En el margen, el cliente puede escribir por el chat');
 select throws_ok($$ insert into public.registro_entreno (cliente_id, semana)
-                    values ('00000000-0000-0000-0000-0000000000c2', '2026-W45') $$, '42501', null,
+                    values ('00000000-0000-0000-0000-0000000000c2', to_char(current_date, 'IYYY-"W"IW')) $$, '42501', null,
   'En el margen, el cliente no puede apuntar su entreno');
 select throws_ok($$ insert into public.seguimientos (cliente_id) values ('00000000-0000-0000-0000-0000000000c2') $$,
   '42501', null, 'En el margen, el cliente no puede enviar seguimientos');

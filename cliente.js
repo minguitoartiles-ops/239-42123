@@ -39,15 +39,8 @@ function clPintarChat(){
 }
 
 /* el profesional escribe (texto, foto o nota de voz) → +1 para el cliente */
-sendMsg = (function(orig){
-  return function(){
-    const t = (document.getElementById('chatInput').value || '').trim();
-    const k = clienteActual, coach = isCoachView();
-    const r = orig.apply(this, arguments);
-    if (t && k && coach && clientesData[k]) clChatSumar(k);
-    return r;
-  };
-})(sendMsg);
+fsdTras('sendMsg', function(){ const c = fsdLlamada(); if (c.clT && c.clK && c.clCoach && clientesData[c.clK]) clChatSumar(c.clK); });
+fsdAntes('sendMsg', function(){ const c = fsdLlamada(); c.clT = (document.getElementById('chatInput').value || '').trim(); c.clK = clienteActual; c.clCoach = isCoachView(); });
 meterEnChat = (function(orig){
   return function(b){
     const r = orig.apply(this, arguments);

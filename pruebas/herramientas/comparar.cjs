@@ -6,6 +6,7 @@
 //   · la ficha de dos clientes (texto y estado), como entrenador y dietista, en móvil y ordenador;
 //   · guardar el seguimiento: lo que se ve y lo que se guarda (también en modo servidor y con foto);
 //   · editar el plan como entrenador y como dietista (guardar, sin cambios, plan del otro);
+//   · enviar mensajes en el chat como cliente y como profesional (vacío, normal y respondiendo a otro);
 //   · las 62 capturas de pantallas.cjs, píxel a píxel.
 // Un PR de saneamiento no debe cambiar nada; si algo cambia, lo dice (y la persona decide si es lo esperado).
 // Uso: node comparar.cjs <carpeta de la app de antes> <carpeta de la app nueva>
@@ -33,12 +34,13 @@ async function abrir(b, url, opc, rol) {
 const ESTADO = () => {
   const act = Array.from(document.querySelectorAll('.tbi.active,.tb .active')).map(x => x.id || x.className).join(',');
   const atras = Array.from(document.querySelectorAll('.view.active .view-back')).map(x => x.style.visibility).join(',');
-  return [typeof pantallaVisible === 'function' ? pantallaVisible() : '', vistaActual, JSON.stringify(navHist), act, atras, document.getElementById('content').className].join(' | ');
+  return [typeof pantallaVisible === 'function' ? pantallaVisible() : '', typeof tabProActual !== 'undefined' ? tabProActual : '', typeof mtOrigen !== 'undefined' ? mtOrigen : '', vistaActual, JSON.stringify(navHist), act, atras, document.getElementById('content').className].join(' | ');
 };
 
 const NAVEGAR = {
   cliente: [['goTo', 'entreno'], ['goTo', 'plan'], ['goTo', 'perfil'], ['goTo', 'ajustes'], ['volver'], ['volver'], ['goTo', 'ajustes'], ['volver'], ['goTo', 'chat'], ['goTo', 'seguimiento'], ['volver'], ['goTo', 'hoy'], ['goTo', 'progreso'], ['goTo', 'ajustes', true], ['volver'], ['atras'], ['atras']],
-  pro: [['ficha', 'cliA'], ['goTo', 'entreno'], ['goTo', 'plan'], ['goTo', 'chat'], ['goTo', 'seguimiento'], ['volver'], ['atras'], ['tab', 'segs'], ['atras'], ['tab', 'planes'], ['tab', 'chats'], ['tab', 'pagos'], ['tab', 'tareas'], ['atras'], ['ficha', 'cliB'], ['atras'], ['atras']],
+  pro: [['ficha', 'cliA'], ['goTo', 'entreno'], ['goTo', 'plan'], ['goTo', 'chat'], ['goTo', 'seguimiento'], ['volver'], ['atras'], ['tab', 'segs'], ['atras'], ['tab', 'planes'], ['tab', 'chats'], ['tab', 'pagos'], ['tab', 'tareas'], ['atras'], ['ficha', 'cliB'], ['atras'], ['atras'],
+        ['tab', 'mas'], ['tab', 'recetas'], ['tab', 'ajustes'], ['atras'], ['ficha', 'cliA'], ['vista', 'entreno'], ['tab', 'chats'], ['tab', 'clientes']],
 };
 const VENTANAS = ['consentImagen', 'alergiasSheet', 'mjBloqueo', 'mjEditCli', 'mjCopiar', 'mjPago', 'mjTarifa', 'mjEnlace', 'mjBaja', 'nuPlanRapido', 'enAsistente', 'enPlantillas', 'enPlantNombre', 'enTecHoja', 'rcVer', 'rcHoja', 'muHoja', 'prPw', 'prPago', 'nuPlantNombre', 'nuPlantillas', 'prPagos', 'prEmisor', 'prFactura', 'cmVisor', 'nhCompra', 'svPgAnular', 'svFcMias'];
 
@@ -102,24 +104,27 @@ const SEGUIMIENTO = async (pg) => {
 };
 async function recorridos(b, url) {
   const out = [];
-  for (const rol of ['cliente', 'pro']) {
-    const { ctx, pg, errs } = await abrir(b, url, MOVIL, rol);
-    for (const p of NAVEGAR[rol]) {
+  for (const rol of ['cliente', 'pro', 'pro-ordenador']) {
+    const { ctx, pg, errs } = await abrir(b, url, rol === 'pro-ordenador' ? ESCRITORIO(1440) : MOVIL, rol === 'cliente' ? 'cliente' : 'pro');
+    for (const p of NAVEGAR[rol === 'cliente' ? 'cliente' : 'pro']) {
       const r = await pg.evaluate(({ p, ESTADO }) => {
         try {
           if (p[0] === 'goTo') goTo(p[1], p[2]); else if (p[0] === 'volver') volverAtras(); else if (p[0] === 'atras') atrasDentroApp();
-          else if (p[0] === 'ficha') goToCliente(p[1]); else if (p[0] === 'tab') abrirTabPro(p[1]);
+          else if (p[0] === 'ficha') goToCliente(p[1]); else if (p[0] === 'tab') abrirTabPro(p[1]); else if (p[0] === 'vista') abrirVistaCliente(p[1]);
         } catch (e) { return 'EXC ' + e.message; }
         return (new Function('return (' + ESTADO + ')()'))();
       }, { p, ESTADO: ESTADO.toString() });
       out.push(`navegar ${rol} ${p.join(':')} → ${r}`);
       await pg.waitForTimeout(120);
     }
-    // «atrás» con cada ventana abierta
-    for (const id of VENTANAS) {
+    // «atrás» con cada ventana abierta (en el móvil)
+    if (rol !== 'pro-ordenador') for (const id of VENTANAS) {
       out.push(`atrás ${rol} ${id} → ` + await pg.evaluate((id) => {
         window.__sp = [];
         ['cerrarAlergias', 'nhCerrarCompra', 'cmCerrarVisor', 'mjCerrarHoja'].forEach(function(n){ if (typeof window[n] === 'function' && !window[n].__sp) { const o = window[n]; window[n] = function(){ window.__sp.push(n + ':' + (arguments[0] || '')); return o.apply(this, arguments); }; window[n].__sp = true; } });
+        // sin otras ventanas abiertas (las que haya dejado el recorrido): así «atrás» siempre actúa sobre la de la prueba
+        document.querySelectorAll('.fsd-overlay.show, .picker-overlay.show').forEach(function(x){ x.classList.remove('show'); });
+        document.querySelectorAll('#cmVisor, #cmMenu, .cm-fw, #obBienvenida').forEach(function(x){ x.remove(); });
         let el = document.getElementById(id);
         if (id === 'cmVisor') { el = document.createElement('div'); el.id = 'cmVisor'; el.className = 'cm-visor'; el.style.cssText = 'position:fixed;inset:0;z-index:999'; document.body.appendChild(el); }
         else if (id === 'nhCompra') { el = document.createElement('div'); el.id = 'nhCompra'; el.className = 'cm-fw show'; el.style.cssText = 'position:fixed;inset:0;z-index:999'; document.body.appendChild(el); }
@@ -173,6 +178,31 @@ async function recorridos(b, url) {
       out.push(`editar ${papel} ${nom} → ` + await estado());
     }
     out.push(`errores editar ${papel} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
+  // enviar mensajes en el chat (cliente y profesional, también respondiendo a un mensaje)
+  for (const rol of ['cliente', 'pro']) {
+    const { ctx, pg, errs } = await abrir(b, url, MOVIL, rol);
+    await pg.evaluate((rol) => { if (rol === 'pro') { goToCliente('cliA'); abrirVistaCliente('chat'); } else goTo('chat'); }, rol);
+    await pg.waitForTimeout(300);
+    const estado = () => pg.evaluate(() => {
+      const burbujas = Array.from(document.querySelectorAll('#chatList .bubble')).map(b => b.className.replace(/\s+/g, '.') + ':' + b.innerText.replace(/\s+/g, ' ').trim().slice(0, 60) + (b.querySelector('.rp-q') ? '[cita]' : ''));
+      const quita = (t) => (t || '').replace(/"(ts|t|creado|fecha|id|hora|cuando)":("[^"]*"|\d+)/g, '').length;
+      const avisos = Object.keys(localStorage).filter(x => /aviso/i.test(x)).map(x => x + ':' + quita(localStorage.getItem(x))).join(',');
+      const k = clienteActual, d = clientesData[k] || {};
+      return ['burbujas=' + JSON.stringify(burbujas.slice(-3)), 'n=' + burbujas.length, 'input=' + JSON.stringify(document.getElementById('chatInput').value), 'cita=' + (typeof cmReply !== 'undefined' && cmReply ? 'sí' : 'no'), 'sinLeer=' + JSON.stringify(d.sinLeer || d.chatSinLeer || null), 'avisos=' + avisos, 'datos=' + quita(localStorage.getItem(DB_KEY))].join(' | ');
+    });
+    const pasos = [
+      ['vacío', () => { document.getElementById('chatInput').value = '   '; sendMsg(); }],
+      ['mensaje', () => { document.getElementById('chatInput').value = 'Hola, ¿qué tal? 💪'; sendMsg(); }],
+      ['respondiendo', () => { const bs = document.querySelectorAll('#chatList .bubble'); if (bs.length && typeof cmResponder === 'function') cmResponder(bs[0]); document.getElementById('chatInput').value = 'Respondo a esto'; sendMsg(); }],
+    ];
+    for (const [nom, fn] of pasos) {
+      await pg.evaluate('(' + fn.toString() + ')()').catch(e => out.push('EXC ' + e.message));
+      await pg.waitForTimeout(400);
+      out.push(`chat ${rol} ${nom} → ` + await estado());
+    }
+    out.push(`errores chat ${rol} → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
   // guardar el seguimiento (como cliente)
