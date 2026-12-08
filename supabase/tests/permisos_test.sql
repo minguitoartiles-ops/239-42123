@@ -116,10 +116,10 @@ select is_empty($$ update public.planes_entreno set pauta = '{"sesiones": [1]}' 
 select throws_ok($$ insert into public.planes_nutricion (cliente_id) values ('00000000-0000-0000-0000-0000000000ca') $$,
   '42501', null, 'Un cliente no puede crear su plan de nutrición');
 select lives_ok($$ insert into public.registro_entreno (cliente_id, semana, datos)
-                   values ('00000000-0000-0000-0000-0000000000ca', '2026-W45', '{"s1": 60}') $$,
+                   values ('00000000-0000-0000-0000-0000000000ca', to_char(current_date, 'IYYY-"W"IW'), '{"s1": 60}') $$,
   'El cliente A apunta su entreno de la semana');
 select throws_ok($$ insert into public.registro_entreno (cliente_id, semana)
-                    values ('00000000-0000-0000-0000-0000000000cb', '2026-W45') $$, '42501', null,
+                    values ('00000000-0000-0000-0000-0000000000cb', to_char(current_date, 'IYYY-"W"IW')) $$, '42501', null,
   'El cliente A no puede apuntar en el registro de B');
 select throws_ok($$ update public.registro_entreno set cliente_id = '00000000-0000-0000-0000-0000000000cb'
                     where cliente_id = '00000000-0000-0000-0000-0000000000ca' $$, '42501', null,
