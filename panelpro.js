@@ -50,8 +50,7 @@ function abrirTabPro(t){
   if (b) b.scrollTop = 0;
 }
 (function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); pintarTabsPro(); };
+  fsdTras('showScreen', function(r, id){ pintarTabsPro(); });
   const ent = entrarAlPanel;
   entrarAlPanel = function(){ tabProActual = 'clientes'; ent(); pintarTabsPro(); };
   const out = coachLogout;
@@ -399,10 +398,7 @@ goToSeguimientos = (function(orig){
     if (cambio) { guardarAvisos(); guardarTodo(); pintarCampanas(); }
   };
 })(goToSeguimientos);
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarPendientesFicha(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarPendientesFicha(); });
 fsdTras('goToCliente', function(){ pintarPendientesFicha(); });
 window.addEventListener('storage', function(){ pintarPendientesFicha(); });
 
@@ -556,10 +552,7 @@ function pintarSensFicha(){
     setTimeout(function(){ const p = box.querySelector('.pill-nuevo'); if (p) p.classList.add('visto'); }, 1600);
   }
 }
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarSensFicha(); if (id === 'view-coach-panel') actualizarPanel(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarSensFicha(); if (id === 'view-coach-panel') actualizarPanel(); });
 window.addEventListener('storage', function(){
   if (pantallaVisible && pantallaVisible() === 'view-coach-cliente') pintarSensFicha();
   if (typeof vistaActual !== 'undefined' && document.getElementById('app').style.display !== 'none') {
@@ -654,10 +647,7 @@ function verImagenFicha(){
     : 'Todavía no ha respondido. Se le preguntará la próxima vez que entre en la app. Mientras tanto, no se puede publicar su imagen.';
   abrirDialogo({ titulo: 'Uso de imagen de ' + d.nombre, texto: texto, ok: 'Entendido', soloOk: true });
 }
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarImagenFicha(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarImagenFicha(); });
 
 /* v0.51 · Ficha: adherencias del último seguimiento (antes salía «—» aunque lo hubiera) */
 function pintarAdherenciasFicha(){
@@ -668,10 +658,7 @@ function pintarAdherenciasFicha(){
   setTxt('cd-adhE', val(r && r.e, d.adhE));
   setTxt('cd-adhN', val(r && r.n, d.adhN));
 }
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarAdherenciasFicha(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarAdherenciasFicha(); });
 
 /* =========================================================
    v0.51 · Botón atrás del móvil: siempre a la pantalla principal
@@ -900,10 +887,7 @@ function pintarAlergiasPlan(){
   box.innerHTML = '<div class="alg-banner-t">' + (limpio ? '✓' : '⚠️') + ' Alergias e intolerancias</div>' + htmlAlergiasPro(clienteActual, true);
 }
 fsdTras('goTo', function(r, n){ if (n === 'perfil') pintarPerfilAlergias(); if (n === 'plan') pintarAlergiasPlan(); });
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarAlergiasFicha(); if (id === 'app') { pintarAlergiasPlan(); pintarPerfilAlergias(); } };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarAlergiasFicha(); if (id === 'app') { pintarAlergiasPlan(); pintarPerfilAlergias(); } });
 
 
 /* v0.51 · Pestaña Clientes: colores de valoración en los recuadros (misma escala que Seguimientos) */
@@ -1096,15 +1080,11 @@ function pintarBotonChatFicha(){
   const b = document.getElementById('fichaChatBtn');
   if (b) b.classList.toggle('rojo', !!esp && horasDesde(esp) >= ESPERA_ROJA_H);
 }
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){
-    sh(id);
-    if (id === 'view-coach-cliente') pintarBotonChatFicha();
-    if (id === 'view-coach-chats') pintarChatsPro();
-    pintarBadgeChats();
-  };
-})();
+fsdTras('showScreen', function(r, id){
+  if (id === 'view-coach-cliente') pintarBotonChatFicha();
+  if (id === 'view-coach-chats') pintarChatsPro();
+  pintarBadgeChats();
+});
 window.addEventListener('storage', function(){ pintarBadgeChats(); if (pantallaVisible() === 'view-coach-chats') pintarChatsPro(); });
 setInterval(function(){ if (coachActivo) { pintarBadgeChats(); if (pantallaVisible() === 'view-coach-chats') pintarChatsPro(); } }, 60000);
 pintarBadgeChats();
@@ -1243,10 +1223,7 @@ function pintarActividadFicha(){
     + '<div class="pasos-graf" role="img" aria-label="Pasos medios por semana">' + barras + '</div>'
     + '<div class="pasos-pie">Media de ' + vals.length + (vals.length === 1 ? ' semana' : ' semanas') + ': <b>' + fmtPasos(media) + '</b> pasos/día</div></div>';
 }
-(function(){
-  const sh = showScreen;
-  showScreen = function(id){ sh(id); if (id === 'view-coach-cliente') pintarActividadFicha(); };
-})();
+fsdTras('showScreen', function(r, id){ if (id === 'view-coach-cliente') pintarActividadFicha(); });
 
 /* =========================================================
    v0.52 · Atrás del móvil por niveles
