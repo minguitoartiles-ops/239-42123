@@ -7,6 +7,8 @@
 //   · guardar el seguimiento: lo que se ve y lo que se guarda (también en modo servidor y con foto);
 //   · editar el plan como entrenador y como dietista (guardar, sin cambios, plan del otro);
 //   · enviar mensajes en el chat como cliente y como profesional (vacío, normal y respondiendo a otro);
+//   · entrar como cliente con su código: bueno, malo y sin código, en el ordenador (aviso «solo móvil»), el equipo en la
+//     vista del cliente y en modo servidor (qué se ve, qué se guarda y qué pasos se dan, en orden);
 //   · las 62 capturas de pantallas.cjs, píxel a píxel.
 // Un PR de saneamiento no debe cambiar nada; si algo cambia, lo dice (y la persona decide si es lo esperado).
 // Uso: node comparar.cjs <carpeta de la app de antes> <carpeta de la app nueva>
@@ -43,6 +45,72 @@ const NAVEGAR = {
         ['tab', 'mas'], ['tab', 'recetas'], ['tab', 'ajustes'], ['atras'], ['ficha', 'cliA'], ['vista', 'entreno'], ['tab', 'chats'], ['tab', 'clientes']],
 };
 const VENTANAS = ['consentImagen', 'alergiasSheet', 'mjBloqueo', 'mjEditCli', 'mjCopiar', 'mjPago', 'mjTarifa', 'mjEnlace', 'mjBaja', 'nuPlanRapido', 'enAsistente', 'enPlantillas', 'enPlantNombre', 'enTecHoja', 'rcVer', 'rcHoja', 'muHoja', 'prPw', 'prPago', 'nuPlantNombre', 'nuPlantillas', 'prPagos', 'prEmisor', 'prFactura', 'cmVisor', 'nhCompra', 'svPgAnular', 'svFcMias'];
+
+// Entrada del cliente con su código (enterApp, saneamiento 15): qué se ve, qué se guarda y qué pasos se dan, en orden
+const ESC_PC = ESCRITORIO(1440);
+const ENTRADAS = [
+  ['móvil código bueno', MOVIL, { cod: 'ABCD2345' }], ['móvil código malo', MOVIL, { cod: 'ZZZZ9999' }], ['móvil sin código', MOVIL, { cod: '' }],
+  ['móvil con el modo edición de un profesional abierto', MOVIL, { cod: 'ABCD2345', edicion: true }],
+  ['ordenador código bueno (aviso «solo móvil»)', ESC_PC, { cod: 'ABCD2345' }], ['ordenador sin código', ESC_PC, { cod: '' }],
+  ['ordenador equipo, contraseña mala', ESC_PC, { cod: 'ABCD2345', equipo: 'mal' }], ['ordenador equipo en la vista del cliente', ESC_PC, { cod: 'ABCD2345', equipo: 'bien' }],
+  ['ordenador equipo con el modo edición abierto', ESC_PC, { cod: 'ABCD2345', equipo: 'bien', edicion: true }],
+  ['servidor móvil sin código', MOVIL, { cod: '', sv: true }], ['servidor móvil código mal escrito', MOVIL, { cod: 'AB12', sv: true }],
+  ['servidor móvil código (canje)', MOVIL, { cod: 'ABCD-2345', sv: true }], ['servidor ordenador código', ESC_PC, { cod: 'ABCD-2345', sv: true }],
+  ['servidor ordenador equipo', ESC_PC, { cod: 'ABCD-2345', sv: true, equipo: 'bien' }],
+  ['servidor entra con su cuenta (móvil)', MOVIL, { sv: true, cuenta: true }], ['servidor entra con su cuenta (ordenador)', ESC_PC, { sv: true, cuenta: true }],
+];
+const SEMBRAR = ({ D, c }) => {
+  document.querySelectorAll('.ob-capa, #cookieBanner').forEach(x => x.remove());
+  try { localStorage.setItem('fsd_consent', JSON.stringify({ v: POLICY_V, pref: true, ts: Date.now() })); localStorage.setItem('fsd_ios_instalar', String(Date.now())); } catch(e){}
+  const nutP = { v: 1, comidas: [{ id: 'm1', titulo: 'Desayuno', grupos: {} }] }, nutR = { v: 1, comidas: {}, elegidos: {} };
+  [['cliA', 'Pedro Pitos', 'ABCD2345'], ['cliB', 'Verónica González Herrera', 'EFGH6789']].forEach(function(x){
+    clientesData[x[0]] = { nombre: x[1], semanaRef: mjISO(mjLunes()), codigo: x[2], objetivo: 'Ganar fuerza', semana: '3 de 12', fechaAlta: '2026-10-01', duracion: 12, peso: '78', altura: '178', edad: '34' };
+    PLANES[x[0]] = { ent: fsdMdIdsHtml(fsdLimpiarHtml(fsdEntPintar(fsdEntUnir(D.pauta, D.reg)))), nut: fsdMdIdsHtml(fsdLimpiarHtml(fsdNutPintar(fsdNutUnir(nutP, nutR)))), chat: '' };
+  });
+  guardarTodo();
+  if (c.sv) window.svActivo = function(){ return true; };
+  if (c.edicion && !c.equipo) { coachEditing = true; document.getElementById('app').classList.add('coach-edit'); }
+  // se apunta qué pasos se dan y en qué orden (las capas y ganchos de enterApp llaman a estas funciones)
+  window.__llamadas = []; window.__toasts = [];
+  const t = toast; toast = function(m){ window.__toasts.push(String(m).slice(0, 60)); return t.apply(this, arguments); };
+  ['guardarPlan', 'cargarPlan', 'pintarCliente', 'comprobarConsentSalud', 'guardarTodo', 'revisarRecordatorioCliente', 'pintarListas', 'mjRefrescarSemanas', 'mjAvisoAlergiasHoy',
+    'mjRevisarCliente', 'apRevisar', 'clSinEdicion', 'escSoloMovil', 'escVistaCliente', 'svAbrirHojaCliente'].forEach(function(n){
+    const o = window[n]; if (typeof o !== 'function') return;
+    window[n] = function(){ window.__llamadas.push(n); return o.apply(this, arguments); };
+  });
+};
+const ENTRAR = (c) => {
+  const leer = () => { const l = window.__llamadas.join('>'); window.__llamadas = []; return l; };
+  let r;
+  try {
+    if (c.cuenta) svEntrarCliente({ id: '11111111-2222-3333-4444-555555555555', nombre: 'Ana Cuenta', objetivo: 'Salud' });
+    else { document.getElementById('accessCode').value = c.cod; enterApp(); }
+    r = 'pasos=' + leer();
+  } catch (e) { r = 'EXC ' + e.message + ' pasos=' + leer(); }
+  if (c.equipo) {
+    const b = document.querySelector('.esc-sm-equipo'); if (b) b.click();
+    const i = document.getElementById('escSmPass'); if (i) i.value = 'clave';
+    if (c.edicion) { coachEditing = true; document.getElementById('app').classList.add('coach-edit'); }   // edición abierta al pulsar «Entrar como cliente»
+    huellaPro = function(){ return Promise.resolve(c.equipo === 'bien' ? PRO_HASH[norm('Domingo')] : 'otra'); };
+    const e = document.querySelector('#escSmForm .btn-eq'); if (e) e.click();
+    r += ' | equipo=' + (e ? 'pulsado' : 'sin botón');
+  }
+  return r;
+};
+const ESTADO_ENTRADA = () => {
+  const quita = (t) => (t || '').replace(/"(ts|t|creado|fecha|id|hora|cuando)":("[^"]*"|\d+)/g, '').length;
+  const pill = document.getElementById('escCliPill'), smErr = document.getElementById('escSmErr');
+  return ['pasos=' + window.__llamadas.join('>'), 'error=' + JSON.stringify(document.getElementById('loginError').textContent),
+    'app=' + document.getElementById('app').style.display, 'splash=' + document.getElementById('view-splash').style.display,
+    'cliente=' + clienteActual, 'sesión=' + !!window.fsdSesionCliente, 'vista=' + vistaActual, 'historial=' + JSON.stringify(navHist), 'profesional=' + isCoachView(),
+    'edición=' + coachEditing + '/' + document.getElementById('app').classList.contains('coach-edit'),
+    'esc-cliente=' + document.documentElement.classList.contains('esc-cliente'), 'pastilla=' + (pill ? pill.hidden + ':' + pill.innerText.replace(/\s+/g, ' ') : '-'),
+    'errorEquipo=' + JSON.stringify(smErr ? smErr.textContent : '-'), 'equipo=' + sessionStorage.getItem('fsd_equipo_cliente'),
+    'abiertas=' + Array.from(document.querySelectorAll('.show')).map(x => x.id || x.className).join(','),
+    'canje=' + (typeof svCodigoCanje !== 'undefined' ? svCodigoCanje : '-'), 'toasts=' + JSON.stringify(window.__toasts),
+    'avisos=' + Object.keys(localStorage).filter(x => /aviso/i.test(x)).map(x => x + ':' + quita(localStorage.getItem(x))).join(','),
+    'datos=' + quita(localStorage.getItem(DB_KEY))].join(' | ');
+};
 
 // «Guardar el seguimiento»: lo que se ve y LO QUE SE GUARDA (registro, datos guardados, avisos, logros, mensajes), en
 // cinco casos: sin motivación, envío, repetido la misma semana, corrección, y en modo servidor con foto.
@@ -203,6 +271,19 @@ async function recorridos(b, url) {
       out.push(`chat ${rol} ${nom} → ` + await estado());
     }
     out.push(`errores chat ${rol} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
+  // entrada del cliente con su código (enterApp): móvil, ordenador, el equipo en la vista del cliente y modo servidor
+  for (const [nom, opc, c] of ENTRADAS) {
+    const ctx = await b.newContext(opc); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); });
+    await pg.goto(url); await pg.waitForTimeout(2000);   // pasados los avisos que salen al cargar (1,5 s)
+    await pg.evaluate(SEMBRAR, { D, c });
+    await pg.waitForTimeout(300);
+    const r1 = await pg.evaluate(ENTRAR, c);
+    await pg.waitForTimeout(1500);
+    out.push(`entrada ${nom} → ${r1} || después: ` + await pg.evaluate(ESTADO_ENTRADA));
+    out.push(`errores entrada ${nom} → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
   // guardar el seguimiento (como cliente)

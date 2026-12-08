@@ -542,20 +542,21 @@ function svEntrarCliente(f){
   if (window.fsdSesionCliente) window.dispatchEvent(new Event('fsd:cliente-dentro'));
 }
 
-enterApp = (function(orig){
-  return function(){
-    if (!svActivo() || svPermitirCliente) return orig.apply(this, arguments);
-    const err = document.getElementById('loginError');
-    const cod = (document.getElementById('accessCode').value || '').trim().toUpperCase();
-    if (!cod) { err.textContent = 'Introduce tu código de acceso, o entra con «Entrar con mi cuenta».'; return; }
-    if (!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(cod)) { err.textContent = 'El código tiene 8 letras y números, como ABCD-2345.'; return; }
-    // En el ordenador la app del cliente no se usa: sale el aviso de siempre antes de crear nada
-    if (typeof escEsOrdenador === 'function' && escEsOrdenador()) return orig.apply(this, arguments);
-    err.textContent = '';
-    svAbrirHojaCliente('canje');
-    svCodigoCanje = cod;
-  };
-})(enterApp);
+/* En modo servidor, el código del cliente se canjea por una cuenta: este «antes» corta la entrada de siempre
+   (se registra después de instalar los ganchos, así que corre el primero, como la capa de fuera que era) */
+fsdAntes('enterApp', function(){
+  if (!svActivo() || svPermitirCliente) return;
+  const err = document.getElementById('loginError');
+  const cod = (document.getElementById('accessCode').value || '').trim().toUpperCase();
+  if (!cod) { err.textContent = 'Introduce tu código de acceso, o entra con «Entrar con mi cuenta».'; return false; }
+  if (!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(cod)) { err.textContent = 'El código tiene 8 letras y números, como ABCD-2345.'; return false; }
+  // En el ordenador la app del cliente no se usa: sale el aviso de siempre antes de crear nada
+  if (typeof escEsOrdenador === 'function' && escEsOrdenador()) return;
+  err.textContent = '';
+  svAbrirHojaCliente('canje');
+  svCodigoCanje = cod;
+  return false;
+});
 
 /* Salir (cliente) también cierra la sesión en el servidor */
 cerrarSesionCliente = (function(orig){
