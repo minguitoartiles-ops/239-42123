@@ -364,7 +364,7 @@ goToAlta = (function(orig){
   };
 })(goToAlta);
 /* la semana se recalcula siempre con la fecha de alta */
-actualizarPanel = (function(orig){ return function(){ mjRefrescarSemanas(); orig(); }; })(actualizarPanel);
+fsdAntes('actualizarPanel', function(){ mjRefrescarSemanas(); });
 fsdAntes('goToCliente', function(){ mjRefrescarSemanas(); });
 fsdAntes('enterApp', function(){ mjRefrescarSemanas(); });
 /* D1 · Las medidas del alta cuentan como punto de partida («seguimiento 0») */
@@ -415,13 +415,10 @@ fsdTras('goToCliente', function(r, k){
 /* =========================================================
    B11 · «Mensajes sin leer» en rojo solo si hay alguno
    ========================================================= */
-actualizarPanel = (function(orig){
-  return function(){
-    orig();
-    const m = document.getElementById('statMsg');
-    if (m) m.classList.toggle('warn', (parseInt(m.textContent, 10) || 0) > 0);
-  };
-})(actualizarPanel);
+fsdTras('actualizarPanel', function(){
+  const m = document.getElementById('statMsg');
+  if (m) m.classList.toggle('warn', (parseInt(m.textContent, 10) || 0) > 0);
+});
 
 /* =========================================================
    B14 · Tras restaurar una copia se avisa de que hay que volver a entrar
@@ -702,7 +699,7 @@ function mjAvisoCopia(){
   c.innerHTML = '<span class="ha-ico" aria-hidden="true">💾</span><span class="ha-txt"><b>' + (dias == null ? 'Aún no has descargado ninguna copia' : 'Hace ' + dias + ' días de tu última copia')
     + '</b><span>Los datos solo están en este móvil. Toca para descargar una copia.</span></span><span class="chev">›</span>';
 }
-actualizarPanel = (function(orig){ return function(){ orig(); mjAvisoCopia(); }; })(actualizarPanel);
+fsdTras('actualizarPanel', function(){ mjAvisoCopia(); });
 function mjEspacio(){
   let total = 0;
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); total += (k.length + (localStorage.getItem(k) || '').length) * 2; } } catch(e){}
@@ -1349,7 +1346,7 @@ fsdTras('pintarTabsPro', function(){
   if (b) b.classList.toggle('active', tabProActual === 'pagos');
   pintarBadgePagos();
 });
-actualizarPanel = (function(orig){ return function(){ orig(); pintarBadgePagos(); }; })(actualizarPanel);
+fsdTras('actualizarPanel', function(){ pintarBadgePagos(); });
 
 /* ---------- dar de baja / reactivar desde la ficha ---------- */
 pintarSuscripcionFicha = (function(orig){
@@ -1428,9 +1425,7 @@ fsdTras('pintarListaClientes', function(){
   });
 });
 pintarBadgePagos();
-actualizarPanel = (function(orig){
-  return function(){ orig(); setTxt('statClientes', Object.keys(clientesData).filter(function(k){ return !mjEsBaja(clientesData[k]); }).length); };
-})(actualizarPanel);
+fsdTras('actualizarPanel', function(){ setTxt('statClientes', Object.keys(clientesData).filter(function(k){ return !mjEsBaja(clientesData[k]); }).length); });
 actualizarPanel();
 
 /* =========================================================

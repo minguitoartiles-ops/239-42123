@@ -291,6 +291,41 @@ async function recorridos(b, url) {
     out.push(`errores entrada ${nom} → ${JSON.stringify(errs)}`);
     await ctx.close();
   }
+  // panel del profesional (actualizarPanel, saneamiento 16): contadores, tarjetas, bajas, pagos, aviso de copia, notas y semanas
+  for (const [rol, opc] of [['pro', MOVIL], ['pro-ordenador', ESCRITORIO(1440)]]) {
+    const { ctx, pg, errs } = await abrir(b, url, opc, 'pro');
+    const PANEL = () => {
+      const t = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() + (e.classList.contains('warn') ? ' [rojo]' : '') + (e.hidden ? ' [oculto]' : '') : '—'; };
+      const p = document.getElementById('view-coach-panel');
+      return JSON.stringify({ clientes: t('statClientes'), revis: t('statRevis'), msg: t('statMsg'), pagos: t('ctabPagosN'), copia: !!document.getElementById('avisoCopia'),
+        semanas: Object.keys(clientesData).map(k => clientesData[k].semana), tarjetas: Array.from(document.querySelectorAll('#listaClientes .cliente-card')).map(c => c.innerText.replace(/\s+/g, ' ').trim()),
+        panel: p ? p.innerText.replace(/\s+/g, ' ').trim() : '' });
+    };
+    const pasos = [
+      ['al entrar', () => {}],
+      ['2 sin leer de Pedro', () => { sumarSinLeer('cliA'); sumarSinLeer('cliA'); actualizarPanel(); }],
+      ['leídos', () => { const s = sinLeerDe(clavePro(coachActivo.u)); Object.keys(s).forEach(k => { s[k] = 0; }); guardarAvisos(); actualizarPanel(); }],
+      ['Verónica de baja', () => { clientesData.cliB.baja = { fecha: '2026-11-01' }; actualizarPanel(); }],
+      ['semana guardada atrasada', () => { clientesData.cliA.semana = '1 de 12'; actualizarPanel(); }],
+      ['copia de hace 10 días', () => { localStorage.setItem(MJ_COPIA_KEY, new Date(Date.now() - 10 * 864e5).toISOString()); actualizarPanel(); }],
+      ['copia de hoy', () => { localStorage.setItem(MJ_COPIA_KEY, new Date().toISOString()); actualizarPanel(); }],
+      ['al volver al panel', () => { abrirTabPro('chats'); abrirTabPro('clientes'); }],
+    ];
+    for (const [nom, fn] of pasos) {
+      await pg.evaluate('(' + fn.toString() + ')()').catch(e => out.push('EXC ' + e.message));
+      await pg.waitForTimeout(300);
+      out.push(`panel ${rol} ${nom} → ` + await pg.evaluate('(' + PANEL.toString() + ')()'));
+    }
+    // abrir la app con los datos ya guardados (semana atrasada) y volver a entrar: el refresco de la carga
+    await pg.evaluate(() => { clientesData.cliA.semana = '1 de 12'; guardarTodo(); });
+    await pg.reload(); await pg.waitForTimeout(1500);
+    out.push(`panel ${rol} al cargar, semanas → ` + await pg.evaluate(() => JSON.stringify(Object.keys(clientesData).map(k => clientesData[k].semana))));
+    await pg.evaluate(() => { document.querySelectorAll('.ob-capa, #cookieBanner').forEach(x => x.remove()); coachActivo = { u: 'Domingo', rol: 'entrenador' }; entrarAlPanel(); });
+    await pg.waitForTimeout(400);
+    out.push(`panel ${rol} al cargar y entrar → ` + await pg.evaluate('(' + PANEL.toString() + ')()'));
+    out.push(`errores panel ${rol} → ${JSON.stringify(errs)}`);
+    await ctx.close();
+  }
   // guardar el seguimiento (como cliente)
   {
     const { ctx, pg, errs } = await abrir(b, url, MOVIL, 'cliente');

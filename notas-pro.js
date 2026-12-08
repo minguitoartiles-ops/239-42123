@@ -201,9 +201,7 @@
   fsdTras('pintarTabsPro', function(){ try { botonMenu(); botonesCabecera(); } catch(e){} });
 
   /* ---------- cuándo ---------- */
-  actualizarPanel = (function(orig){
-    return function(){ orig.apply(this, arguments); try { pintar(); if (activo() && est.notas === null) cargar(); } catch(e){} };
-  })(actualizarPanel);
+  fsdTras('actualizarPanel', function(){ try { pintar(); if (activo() && est.notas === null) cargar(); } catch(e){} });
   window.addEventListener('fsd:pro-dentro', function(){ est.notas = null; cargar(); botonMenu(); botonesCabecera(); });
   window.addEventListener('fsd:al-volver', function(){ if (activo()) cargar(); });
   window.addEventListener('fsd:sesion-fuera', function(){ est.notas = null; est.verHechas = false; const c = document.getElementById('ntCard'); if (c) c.remove(); const b = document.getElementById('ctab-tareas'); if (b) b.classList.remove('nt-on'); botonesCabecera(); avisos(0); });

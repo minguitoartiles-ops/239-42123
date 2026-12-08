@@ -435,18 +435,15 @@ function totalSinLeer(){
   const s = sinLeerDe(clavePro(coachActivo.u));
   return Object.keys(s).filter(function(k){ return clientesData[k]; }).reduce(function(t, k){ return t + (s[k] || 0); }, 0);
 }
-actualizarPanel = (function(orig){
-  return function(){
-    orig();
-    setTxt('statMsg', totalSinLeer());
-    if (!coachActivo) return;
-    const s = sinLeerDe(clavePro(coachActivo.u));
-    const claves = Object.keys(clientesData);
-    Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
-      const n = s[claves[i]] || 0;
-      const pie = card.querySelector('.kc-pie span:last-child');
-      if (pie && n && !card.querySelector('.kc-msgs')) pie.innerHTML = '💬 ' + esc(pie.textContent.replace('💬', '').trim()) + ' · <b class="kc-nuevos">' + n + ' sin leer</b>';
-    });
-  };
-})(actualizarPanel);
+fsdTras('actualizarPanel', function(){
+  setTxt('statMsg', totalSinLeer());
+  if (!coachActivo) return;
+  const s = sinLeerDe(clavePro(coachActivo.u));
+  const claves = Object.keys(clientesData);
+  Array.prototype.forEach.call(document.querySelectorAll('#listaClientes .cliente-card'), function(card, i){
+    const n = s[claves[i]] || 0;
+    const pie = card.querySelector('.kc-pie span:last-child');
+    if (pie && n && !card.querySelector('.kc-msgs')) pie.innerHTML = '💬 ' + esc(pie.textContent.replace('💬', '').trim()) + ' · <b class="kc-nuevos">' + n + ' sin leer</b>';
+  });
+});
 actualizarPanel();
