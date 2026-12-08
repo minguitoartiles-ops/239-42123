@@ -584,15 +584,11 @@ if (svActivo()) {
   meterEnChat = (function(orig){ return function(){ if (!svChSesion()) return orig.apply(this, arguments); }; })(meterEnChat);
   /* la copia del chat que se guarda en el aparato (se lee de la pantalla) no lleva enlaces locales: al
      reabrir la app ya no valen. La foto queda en gris y la nota de voz sin audio hasta volver a descargarlas */
-  guardarChat = (function(orig){
-    return function(){
-      const r = orig.apply(this, arguments);
-      const c = svChSesion() && clienteActual && PLANES[clienteActual] && PLANES[clienteActual].chat;
-      if (typeof c === 'string' && c.indexOf('blob:') > -1)
-        PLANES[clienteActual].chat = c.replace(/(<img\b[^>]*?\ssrc=")blob:[^"]*"/g, '$1' + SV_ARCH_VACIO + '"').replace(/<audio\b[^>]*\ssrc="blob:[^"]*"[^>]*><\/audio>/g, '');
-      return r;
-    };
-  })(guardarChat);
+  fsdTras('guardarChat', function(){
+    const c = svChSesion() && clienteActual && PLANES[clienteActual] && PLANES[clienteActual].chat;
+    if (typeof c === 'string' && c.indexOf('blob:') > -1)
+      PLANES[clienteActual].chat = c.replace(/(<img\b[^>]*?\ssrc=")blob:[^"]*"/g, '$1' + SV_ARCH_VACIO + '"').replace(/<audio\b[^>]*\ssrc="blob:[^"]*"[^>]*><\/audio>/g, '');
+  });
   /* ▶ de una nota de voz aún sin descargar: se descarga y suena */
   reproducirAudio = (function(orig){
     return function(btn){

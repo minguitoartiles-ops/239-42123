@@ -1612,12 +1612,10 @@ function reproducirAudio(btn){
 decorarChat = (function(orig){
   return function(){ orig(); prepararAudios(); };
 })(decorarChat);
-guardarChat = (function(orig){
-  return function(){
+fsdTras('guardarChat', function(){
     const l = document.getElementById('chatList');
-    if (!l || !clienteActual) return orig();
+    if (!l || !clienteActual) return;
     // se guarda la nota tal cual se grabó: sin botón de velocidad, sin avance y con su duración
-    orig();
     const tmp = document.createElement('div');
     tmp.innerHTML = PLANES[clienteActual].chat || '';
     Array.prototype.forEach.call(tmp.querySelectorAll('.audio-vel, .wave-dot'), function(x){ x.remove(); });
@@ -1631,8 +1629,7 @@ guardarChat = (function(orig){
       const a = w.querySelector('audio'); if (a) a.removeAttribute('data-enlazado');
     });
     PLANES[clienteActual].chat = tmp.innerHTML;
-  };
-})(guardarChat);
+});
 prepararAudios();
 
 /* =========================================================

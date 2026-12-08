@@ -390,12 +390,9 @@ guardarPlan = (function(orig){
     return orig.apply(this, arguments);
   };
 })(guardarPlan);
-guardarChat = (function(orig){
-  return function(){
-    try { fsdMdIds(document.getElementById('chatList')); } catch(e){}
-    return orig.apply(this, arguments);
-  };
-})(guardarChat);
+fsdAntes('guardarChat', function(){
+  try { fsdMdIds(document.getElementById('chatList')); } catch(e){}
+});
 /* los planes y chats de clientes que no están abiertos también reciben ids, una vez, al arrancar */
 function fsdMdIdsTodos(){
   let cambio = false;
