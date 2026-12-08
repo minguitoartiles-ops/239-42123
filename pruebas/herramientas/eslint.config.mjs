@@ -84,4 +84,17 @@ export default [{
     'max-lines-per-function': ['warn', { max: 120, skipComments: true, skipBlankLines: true }],
     'max-lines': ['warn', { max: 1500, skipComments: true, skipBlankLines: true }],
   },
+}, {
+  // 8/12/2026 · revisión 3: nada de escapes hechos a mano. Para HTML, fsdEsc; dentro de un onclick, fsdEscJs
+  // (seguridad.js). El fallo de las plantillas (#86) vino de esc(n).replace(/'/g, "\\'"): esc ya había
+  // cambiado la comilla por &#39;, el replace no hacía nada y el navegador la devolvía dentro del onclick.
+  files: ['*.js'],
+  ignores: [...FUERA, 'seguridad.js'],
+  rules: {
+    'no-restricted-syntax': ['error',
+      { selector: "CallExpression[callee.property.name='replace'][arguments.0.regex.pattern=/^[\\x27\\x22]$/][arguments.1.value=/^\\\\/]",
+        message: 'Escape hecho a mano: usa fsdEscJs() (dentro de un onclick) o fsdEsc() (en HTML), de seguridad.js.' },
+      { selector: "CallExpression[callee.property.name='replace'][callee.object.type='CallExpression'][callee.object.callee.name=/^(esc|fsdEsc|fsdEscJs)$/][arguments.0.regex.pattern=/[\\x27\\x22&]/]",   // .replace(/\n/g, '<br>') sí vale,
+        message: 'No retoques lo que ya devuelve esc()/fsdEsc(): usa fsdEscJs() si va dentro de un onclick.' }],
+  },
 }];
